@@ -5,7 +5,7 @@ const rate = 22050;
 const tracks = {
   alarm_chime: [[72,.18],[76,.18],[79,.24],[84,.38]],
   alarm_morning_bells: [[76,.24],[83,.24],[88,.30],[83,.24],[88,.42]],
-  alarm_cheerful_piano: [[72,.20],[76,.20],[79,.20],[84,.20],[79,.34]],
+  alarm_cheerful_piano: [[60,.34],[72,.34],[76,.34],[79,.34],[84,.58],[79,.34],[76,.34],[72,.72]],
   alarm_soft_marimba: [[67,.22],[72,.22],[76,.22],[79,.36]]
 };
 function midiHz(n){return 440*Math.pow(2,(n-69)/12);}
@@ -17,11 +17,11 @@ function render(notes){
     const hz=midiHz(midi), start=Math.floor(offset*rate), end=Math.min(count,Math.floor((offset+len)*rate));
     for(let i=start;i<end;i++){
       const t=(i-start)/rate, progress=t/len;
-      const attack=Math.min(1,progress/.025), decay=Math.pow(Math.max(0,1-progress),1.35);
+      const attack=Math.min(1,progress/.035), decay=Math.pow(Math.max(0,1-progress),.72);
       const fundamental=Math.sin(2*Math.PI*hz*t);
-      const harmonic=.24*Math.sin(2*Math.PI*hz*2.01*t);
-      const overtone=.09*Math.sin(2*Math.PI*hz*3.98*t);
-      samples[i]+=(fundamental+harmonic+overtone)*attack*decay*.24;
+      const harmonic=.38*Math.sin(2*Math.PI*hz*2.01*t);
+      const overtone=.18*Math.sin(2*Math.PI*hz*3.98*t);
+      samples[i]+=(fundamental+harmonic+overtone)*attack*decay*.62;
     }
     offset+=len+gap;
   }

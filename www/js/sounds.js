@@ -4,7 +4,6 @@
   const SOUND_OPTIONS = [
     { id:"adhan", labelFa:"اذان", labelEn:"Adhan", icon:"🕌" },
     { id:"cheerful-piano", labelFa:"پیانوی شاد", labelEn:"Cheerful piano", icon:"🎹" },
-    { id:"default", labelFa:"صدای اعلان", labelEn:"Notification", icon:"🔔" },
     { id:"system", labelFa:"صدای پیش‌فرض اعلان", labelEn:"Default notification", icon:"🔔" }
   ];  const DEFAULT_SOUND = "adhan";
   const TONES = {

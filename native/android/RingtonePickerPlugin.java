@@ -20,19 +20,19 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "RingtonePicker")
 public class RingtonePickerPlugin extends Plugin {
     private static final String PREFS = "yom_time_ringtone";
-    private static final String KEY_URI = "notification_uri";
-    private static final String KEY_TITLE = "notification_title";
-    private static final String KEY_CHANNEL = "notification_channel";
+    private static final String KEY_URI = "ringtone_uri";
+    private static final String KEY_TITLE = "ringtone_title";
+    private static final String KEY_CHANNEL = "ringtone_channel";
 
     @PluginMethod
     public void pickNotificationRingtone(PluginCall call) {
         Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
-        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION);
-        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose alarm sound");
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE);
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose phone ringtone for alarms");
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, 0);
         String current = prefs.getString(KEY_URI, null);
         if (current != null) intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current));
@@ -49,9 +49,9 @@ public class RingtonePickerPlugin extends Plugin {
             return;
         }
         Uri uri = result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-        if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
         android.media.Ringtone ringtone = uri == null ? null : RingtoneManager.getRingtone(getContext(), uri);
-        String title = ringtone == null ? "Default notification" : ringtone.getTitle(getContext());
+        String title = ringtone == null ? "Default phone ringtone" : ringtone.getTitle(getContext());
         String uriText = uri == null ? "" : uri.toString();
         String channelId = createSoundChannel(uri, title);
         getContext().getSharedPreferences(PREFS, 0).edit()
@@ -68,10 +68,10 @@ public class RingtonePickerPlugin extends Plugin {
     public void getSelectedRingtone(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, 0);
         String uriText = prefs.getString(KEY_URI, "");
-        String title = prefs.getString(KEY_TITLE, "Default notification");
+        String title = prefs.getString(KEY_TITLE, "Default phone ringtone");
         String channelId = prefs.getString(KEY_CHANNEL, "");
         if (channelId.isEmpty()) {
-            Uri uri = uriText.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : Uri.parse(uriText);
+            Uri uri = uriText.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) : Uri.parse(uriText);
             channelId = createSoundChannel(uri, title);
             prefs.edit().putString(KEY_CHANNEL, channelId).apply();
         }
@@ -83,17 +83,17 @@ public class RingtonePickerPlugin extends Plugin {
     }
 
     private String createSoundChannel(Uri uri, String title) {
-        String key = uri == null ? "default-notification" : uri.toString();
+        String key = uri == null ? "default-phone-ringtone" : uri.toString();
         String suffix = Integer.toHexString(key.hashCode());
-        String channelId = "prayer-user-sound-" + suffix;
+        String channelId = "prayer-phone-ringtone-" + suffix;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager manager = getContext().getSystemService(NotificationManager.class);
             if (manager != null && manager.getNotificationChannel(channelId) == null) {
                 NotificationChannel channel = new NotificationChannel(channelId,
                     "Yom Time · " + title, NotificationManager.IMPORTANCE_HIGH);
-                channel.setDescription("Selected phone sound for Yom Time alarms");
+                channel.setDescription("Selected incoming-call ringtone for Yom Time alarms");
                 AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
                 channel.setSound(uri, attrs);
                 channel.enableVibration(true);

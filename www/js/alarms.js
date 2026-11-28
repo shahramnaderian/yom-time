@@ -100,8 +100,27 @@
       ? { year: baseDate.getUTCFullYear(), month: baseDate.getUTCMonth() + 1, day: baseDate.getUTCDate() }
       : dateParts(reference, timeZone);
     const toInstant = value => {
-      if (timeZone && SE.sabtReminder && SE.sabtReminder.localDateTimeToTimestamp) {
-        return new Date(SE.sabtReminder.localDateTimeToTimestamp(value.year, value.month, value.day, h, m, timeZone));
+      if (timeZone) {
+        if (SE.sabtReminder && SE.sabtReminder.localDateTimeToTimestamp) {
+          return new Date(SE.sabtReminder.localDateTimeToTimestamp(value.year, value.month, value.day, h, m, timeZone));
+        }
+        // Convert a wall-clock time in the selected timezone to an instant.
+        // The targetDate supplied by the month scheduler is UTC date-only;
+        // using the device's local constructor here would shift prayer times
+        // whenever device and prayer-place timezones differ.
+        const desired = Date.UTC(value.year, value.month - 1, value.day, h, m, 0, 0);
+        let guess = desired;
+        for (let i = 0; i < 3; i++) {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone, calendar: "gregory", numberingSystem: "latn",
+            year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+          }).formatToParts(new Date(guess));
+          const get = type => Number(parts.find(part => part.type === type).value);
+          const represented = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+          guess += desired - represented;
+        }
+        return new Date(guess);
       }
       return new Date(value.year, value.month - 1, value.day, h, m, 0, 0);
     };

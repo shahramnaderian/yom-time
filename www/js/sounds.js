@@ -3,20 +3,13 @@
   const SE = g.SE = g.SE || {};
   const SOUND_OPTIONS = [
     { id:"adhan", labelFa:"اذان", labelEn:"Adhan", icon:"🕌" },
-    { id:"happy-chime", labelFa:"زنگ شاد", labelEn:"Happy chime", icon:"✨" },
-    { id:"morning-bells", labelFa:"ناقوس صبحگاهی", labelEn:"Morning bells", icon:"🌞" },
     { id:"cheerful-piano", labelFa:"پیانوی شاد", labelEn:"Cheerful piano", icon:"🎹" },
-    { id:"soft-marimba", labelFa:"ماریمبای ملایم", labelEn:"Soft marimba", icon:"🎵" },
-    { id:"default", labelFa:"صدای اعلان", labelEn:"Notification", icon:"🔔" },
-    { id:"system", labelFa:"صدای پیش‌فرض اعلان", labelEn:"Default notification", icon:"🔔" },
-    { id:"custom-ringtone", labelFa:"زنگ دلخواه گوشی", labelEn:"Choose phone sound", icon:"📲" },
-    { id:"silent", labelFa:"بی‌صدا", labelEn:"Silent", icon:"🔇" }
-  ];
-  const DEFAULT_SOUND = "adhan";
+    { id:"system", labelFa:"صدای پیش‌فرض اعلان", labelEn:"Default notification", icon:"🔔" }
+  ];  const DEFAULT_SOUND = "adhan";
   const TONES = {
     "happy-chime": { file:"alarm_chime.wav", channel:"prayer-happy-chime-v3", notes:[{n:72,d:.16},{n:76,d:.16},{n:79,d:.22},{n:84,d:.34}] , wave:"sine" },
     "morning-bells": { file:"alarm_morning_bells.wav", channel:"prayer-morning-bells-v3", notes:[{n:76,d:.22},{n:83,d:.22},{n:88,d:.28},{n:83,d:.22},{n:88,d:.38}], wave:"sine" },
-    "cheerful-piano": { file:"alarm_cheerful_piano.wav", channel:"prayer-cheerful-piano-v3", notes:[{n:72,d:.18},{n:76,d:.18},{n:79,d:.18},{n:84,d:.18},{n:79,d:.3}], wave:"triangle" },
+    "cheerful-piano": { file:"alarm_cheerful_piano.wav", channel:"prayer-cheerful-piano-v4", notes:[{n:72,d:.18},{n:76,d:.18},{n:79,d:.18},{n:84,d:.18},{n:79,d:.3}], wave:"triangle" },
     "soft-marimba": { file:"alarm_soft_marimba.wav", channel:"prayer-soft-marimba-v3", notes:[{n:67,d:.2},{n:72,d:.2},{n:76,d:.2},{n:79,d:.32}], wave:"sine" }
   };
   const ADHAN_FILES = {

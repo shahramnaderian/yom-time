@@ -12,26 +12,25 @@ global.SE = {
 };
 const sounds = require("../www/js/sounds.js");
 
-test("four cheerful alarm tones are available as built-in options", () => {
-  const ids = sounds.SOUND_OPTIONS.map(option => option.id);
-  for (const id of ["happy-chime", "morning-bells", "cheerful-piano", "soft-marimba"]) {
-    assert.ok(ids.includes(id), id + " should be selectable");
-    assert.ok(sounds.TONES[id].file.endsWith(".wav"));
-    assert.ok(sounds.TONES[id].channel.endsWith("-v3"));
-  }
+test("only the three requested alarm sound options are selectable", () => {
+  assert.deepEqual(sounds.SOUND_OPTIONS.map(option => option.id), [
+    "adhan", "cheerful-piano", "system"
+  ]);
+  assert.equal(sounds.TONES["cheerful-piano"].file, "alarm_cheerful_piano.wav");
+  assert.equal(sounds.TONES["cheerful-piano"].channel, "prayer-cheerful-piano-v4");
 });
 
-test("selected cheerful tone maps to its bundled Android notification sound and channel", () => {
-  sounds.setSoundPref("happy-chime");
-  assert.equal(sounds.soundForNotification("dhuhr"), "alarm_chime.wav");
-  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-happy-chime-v3");
+test("selected cheerful piano maps to its bundled Android notification sound and refreshed channel", () => {
+  assert.equal(sounds.setSoundPref("cheerful-piano"), true);
+  assert.equal(sounds.soundForNotification("dhuhr"), "alarm_cheerful_piano.wav");
+  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-cheerful-piano-v4");
 });
 
-test("adhan, silent, and invalid sound preferences retain expected behavior", () => {
+test("adhan and legacy silent preferences retain expected behavior", () => {
   sounds.setSoundPref("adhan");
   assert.equal(sounds.soundForNotification("fajr"), "adhan_fajr.mp3");
   assert.equal(sounds.soundForNotification("dhuhr"), "adhan.mp3");
-  sounds.setSoundPref("silent");
+  values.alarmSound = "silent";
   assert.equal(sounds.soundForNotification("dhuhr"), null);
   assert.equal(sounds.channelForNotification("dhuhr"), "prayer-silent");
   assert.equal(sounds.setSoundPref("unknown-tone"), false);

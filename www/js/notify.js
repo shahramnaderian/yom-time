@@ -78,8 +78,12 @@
               await p.changeExactNotificationSetting();
               exact = await p.checkExactNotificationSetting();
             }
-            if (exact && exact.exact_alarm !== "granted") return perm = "exact_alarm_denied";
-          } catch (e) {}
+            if (!exact || exact.exact_alarm !== "granted") return perm = "exact_alarm_denied";
+          } catch (e) {
+            // Do not silently report permission as granted when exact-alarm
+            // access could not be verified; scheduling may otherwise be late.
+            return perm = "exact_alarm_check_failed";
+          }
         }
         return perm = "granted";
       }

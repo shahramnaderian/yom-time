@@ -230,6 +230,10 @@
     }
 
     try {
+      if (!isNative && SE.notify && SE.notify.ensurePermission) {
+        const status = await SE.notify.ensurePermission();
+        if (status !== "granted") return { ok: false, reason: status || "permission_required" };
+      }
       if (isNative) {
         if (!p || typeof p.schedule !== "function") return { ok: false, reason: "native_notifications_unavailable" };
         if (SE.notify && SE.notify.ensurePermission) {

@@ -32,7 +32,7 @@ public class RingtonePickerPlugin extends Plugin {
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, 0);
         String current = prefs.getString(KEY_URI, null);
         if (current != null) intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current));
@@ -49,7 +49,7 @@ public class RingtonePickerPlugin extends Plugin {
             return;
         }
         Uri uri = result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
-        if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
         android.media.Ringtone ringtone = uri == null ? null : RingtoneManager.getRingtone(getContext(), uri);
         String title = ringtone == null ? "Default phone ringtone" : ringtone.getTitle(getContext());
         String uriText = uri == null ? "" : uri.toString();
@@ -68,10 +68,10 @@ public class RingtonePickerPlugin extends Plugin {
     public void getSelectedRingtone(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(PREFS, 0);
         String uriText = prefs.getString(KEY_URI, "");
-        String title = prefs.getString(KEY_TITLE, "Default notification");
+        String title = prefs.getString(KEY_TITLE, "Default phone ringtone");
         String channelId = prefs.getString(KEY_CHANNEL, "");
         if (channelId.isEmpty()) {
-            Uri uri = uriText.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) : Uri.parse(uriText);
+            Uri uri = uriText.isEmpty() ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) : Uri.parse(uriText);
             channelId = createSoundChannel(uri, title);
             prefs.edit().putString(KEY_CHANNEL, channelId).apply();
         }

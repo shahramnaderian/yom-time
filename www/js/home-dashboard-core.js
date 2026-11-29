@@ -17,6 +17,14 @@ function homeAlarmPrefs(){
   out[key]=Object.assign({},DEFAULT_HOME_ALARMS[key],{enabled:hasSaved?saved[key].enabled:!!oldEnabled[key]},saved&&saved[key]||{});
  });
  nightKeys.forEach(k=>{if(!saved&&legacy[k])out[k]=Object.assign({},out[k],legacy[k]);});
+ let migrated=false;
+ names.forEach(([key])=>{
+  if(!["adhan","happy-chime","cheerful-piano","custom-ringtone"].includes(out[key].sound)){
+   out[key].sound="adhan";migrated=true;
+  }
+  out[key].minutes=Math.max(1,Math.min(60,Math.round(Number(out[key].minutes)||5)));
+ });
+ if(migrated&&SE.store&&SE.store.prefs)SE.store.prefs.set("homeEventAlarms",out);
  return out;
 }
 function saveHomeAlarm(key,patch){

@@ -105,6 +105,14 @@
     const times = getHomePrayerTimes();
     const prefs = SE.store && SE.store.prefs;
     const eventPrefs = prefs ? (prefs.get("homeEventAlarms", {}) || {}) : {};
+    let migratedSoundPrefs = false;
+    Object.keys(eventPrefs).forEach((key) => {
+      if (["system", "morning-bells", "soft-marimba"].includes(eventPrefs[key] && eventPrefs[key].sound)) {
+        eventPrefs[key] = Object.assign({}, eventPrefs[key], { sound: "adhan" });
+        migratedSoundPrefs = true;
+      }
+    });
+    if (migratedSoundPrefs && prefs) prefs.set("homeEventAlarms", eventPrefs);
     const numberFormat = new Intl.NumberFormat(isFa ? "fa-IR" : "en-US", {useGrouping:false});
     const soundOptions = [
       ["adhan", isFa ? "اذان" : "Adhan"],
@@ -157,7 +165,7 @@
     const saveEventPref = (key, patch) => {
       const current = prefs ? (prefs.get("homeEventAlarms", {}) || {}) : {};
       const next = Object.assign({}, current);
-      next[key] = Object.assign({enabled:false, minutes:5, sound:"system"}, next[key] || {}, patch);
+      next[key] = Object.assign({enabled:false, minutes:5, sound:"adhan"}, next[key] || {}, patch);
       if (prefs) prefs.set("homeEventAlarms", next);
     };
 

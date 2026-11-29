@@ -19,7 +19,15 @@
   };
 
   function getEnabled() {
-    return SE.store.prefs.get("alarms", DEFAULT_ENABLED);
+    const prefs = SE.store && SE.store.prefs;
+    const home = prefs ? prefs.get("homeEventAlarms", null) : null;
+    const legacy = prefs ? prefs.get("alarms", DEFAULT_ENABLED) : DEFAULT_ENABLED;
+    const result = {};
+    ALARM_TYPES.forEach(type => {
+      result[type.key] = home && home[type.key] && typeof home[type.key].enabled === "boolean"
+        ? home[type.key].enabled : !!legacy[type.key];
+    });
+    return result;
   }
 
   // Monthly prayer notifications use the same per-event lead time selected
@@ -39,7 +47,7 @@
     const map = prefs ? (prefs.get("homeEventAlarms", {}) || {}) : {};
     const configured = map[key] && map[key].sound;
     if (configured) return configured;
-    return SE.sounds && SE.sounds.getSoundPref ? SE.sounds.getSoundPref() : "system";
+    return "adhan";
   }
 
   function notificationSoundForEvent(key) {
@@ -58,7 +66,7 @@
       sound: undefined,
       channelId: prefsChannel("customRingtoneChannelId", "prayer-ringtone-v2")
     };
-    return { sound: "default", channelId: "prayer-ringtone-v2" };
+    return { sound: "adhan.mp3", channelId: key === "fajr" ? "prayer-adhan-fajr-v2" : "prayer-adhan-v2" };
   }
 
   function prefsChannel(key, fallback) {
@@ -67,7 +75,20 @@
   }
 
   function setEnabled(map) {
-    SE.store.prefs.set("alarms", map);
+    const prefs = SE.store && SE.store.prefs;
+    if (!prefs) return;
+    const current = prefs.get("homeEventAlarms", {}) || {};
+    const legacy = prefs.get("alarms", DEFAULT_ENABLED) || DEFAULT_ENABLED;
+    ALARM_TYPES.forEach(type => {
+      current[type.key] = Object.assign({ minutes: 5, sound: "adhan" }, current[type.key] || {}, {
+        enabled: Object.prototype.hasOwnProperty.call(map, type.key) ? !!map[type.key] : !!legacy[type.key]
+      });
+    });
+    prefs.set("homeEventAlarms", current);
+    prefs.set("alarms", Object.assign({}, legacy, map));
+    if (typeof SE.homeAlarmScheduler === "function") {
+      Promise.resolve(SE.homeAlarmScheduler()).catch(error => console.error("[YomTime] Alarm reschedule failed", error));
+    }
   }
 
   function toggle(key, on) {
@@ -184,11 +205,6 @@
     const p = SE.notify && SE.notify.plugin ? SE.notify.plugin() : null;
     const isNative = SE.platform && SE.platform.isNative && SE.platform.isNative();
 
-    if (SE.notify && SE.notify.ensurePermission) {
-      const status = await SE.notify.ensurePermission();
-      if (status !== "granted") return { ok: false, reason: status || "permission_required" };
-    }
-
     const notifications = [];
     (rows || []).forEach((row) => {
       const dayNumber = Array.isArray(row) ? row[0] : null;
@@ -208,20 +224,25 @@
     const prefs = SE.store && SE.store.prefs;
     const previous = prefs ? prefs.get("prayerNotificationIds", []) : [];
     if (!notifications.length) {
-      if (isNative && p && p.cancel && previous.length) {
-        try { await p.cancel({ notifications: previous.map((id) => ({ id })) }); } catch (e) {}
-      }
+      if (isNative && p && p.cancel && previous.length) await p.cancel({ notifications: previous.map(id => ({ id })) });
       if (prefs) prefs.set("prayerNotificationIds", []);
       return { ok: true, count: 0 };
     }
 
     try {
-      if (isNative && p && p.schedule) {
-        if (previous.length && p.cancel) {
-          try { await p.cancel({ notifications: previous.map((id) => ({ id })) }); } catch (e) {}
+      if (isNative) {
+        if (!p || typeof p.schedule !== "function") return { ok: false, reason: "native_notifications_unavailable" };
+        if (SE.notify && SE.notify.ensurePermission) {
+          const status = await SE.notify.ensurePermission();
+          if (status !== "granted") return { ok: false, reason: status || "permission_required" };
         }
         await p.schedule({ notifications });
-        if (prefs) prefs.set("prayerNotificationIds", notifications.map((n) => n.id));
+        if (previous.length && p.cancel) {
+          const keep = new Set(notifications.map(n => n.id));
+          const obsolete = previous.filter(id => !keep.has(id));
+          if (obsolete.length) await p.cancel({ notifications: obsolete.map(id => ({ id })) });
+        }
+        if (prefs) prefs.set("prayerNotificationIds", notifications.map(n => n.id));
         return { ok: true, count: notifications.length, method: "native" };
       }
 
@@ -262,8 +283,15 @@
       const when = new Date(e.at.getTime() - lead * 60000);
       const dayKey = when.toISOString().slice(0,10).replace(/-/g,"");
       const id = Math.abs((e.key + dayKey + "home").split("").reduce((a,c)=>((a<<5)-a)+c.charCodeAt(0),0)) % 2000000000;
-      const soundMode=e.sound==="adhan"?"adhan":SE.sounds&&SE.sounds.TONES&&SE.sounds.TONES[e.sound]?e.sound:"system";
-      return {id,title:e.label,body:(placeName||"موقعیت شما")+" · "+e.label+" · "+(lead?lead+" دقیقه قبل":"اکنون"),schedule:{at:when,allowWhileIdle:true},extra:{type:e.key,homeEventAlarm:true,soundMode},channelId:soundMode==="adhan"?"home-event-adhan-v2":soundMode==="system"?"home-event-ringtone-v2":SE.sounds.TONES[soundMode].channel,sound:soundMode==="adhan"?"adhan.mp3":soundMode==="system"?"default":SE.sounds.TONES[soundMode].file,smallIcon:"ic_stat_icon",actionTypeId:"OPEN_APP"};
+      const allowed = ["adhan", "happy-chime", "cheerful-piano", "custom-ringtone"];
+      const soundMode = allowed.includes(e.sound) ? e.sound : "adhan";
+      const tones = SE.sounds && SE.sounds.TONES || {};
+      const tone = tones[soundMode];
+      const channelId = soundMode === "adhan" ? "home-event-adhan-v2"
+        : soundMode === "custom-ringtone" ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v2")
+        : tone.channel;
+      const sound = soundMode === "adhan" ? "adhan.mp3" : soundMode === "custom-ringtone" ? undefined : tone.file;
+      return {id,title:e.label,body:(placeName||"موقعیت شما")+" · "+e.label+" · "+lead+" دقیقه قبل",schedule:{at:when,allowWhileIdle:true},extra:{type:e.key,homeEventAlarm:true,soundMode},channelId,sound,smallIcon:"ic_stat_icon",actionTypeId:"OPEN_APP"};
     });
     if (notifications.length && SE.notify && SE.notify.ensurePermission) { const status = await SE.notify.ensurePermission(); if (status !== "granted") return {ok:false,reason:status || "permission_required"}; }
     try {
@@ -298,10 +326,8 @@
     const native = SE.platform && SE.platform.isNative && SE.platform.isNative();
     const previous = prefs ? prefs.get("customReminderNotificationIds", []) : [];
     try {
-      if (native && p && p.cancel && previous.length) {
-        try { await p.cancel({ notifications: previous.map(id => ({ id })) }); } catch (e) {}
-      }
       if (!settings.enabled) {
+        if (native && p && p.cancel && previous.length) await p.cancel({ notifications: previous.map(id => ({ id })) });
         if (prefs) prefs.set("customReminderNotificationIds", []);
         return { ok: true, count: 0, disabled: true };
       }
@@ -322,13 +348,19 @@
         const status = await SE.notify.ensurePermission();
         if (status !== "granted") return {ok:false,reason:status};
       }
-      if (native && p && p.schedule) {
-        if (notifications.length) await p.schedule({notifications});
-        if (prefs) prefs.set("customReminderNotificationIds",notifications.map(n=>n.id));
-        return {ok:true,count:notifications.length,method:"native"};
+      if (native) {
+        if (!p || typeof p.schedule !== "function") return { ok: false, reason: "native_notifications_unavailable" };
+        if (notifications.length) await p.schedule({ notifications });
+        if (previous.length && p.cancel) {
+          const keep = new Set(notifications.map(n => n.id));
+          const obsolete = previous.filter(id => !keep.has(id));
+          if (obsolete.length) await p.cancel({ notifications: obsolete.map(id => ({ id })) });
+        }
+        if (prefs) prefs.set("customReminderNotificationIds", notifications.map(n => n.id));
+        return { ok: true, count: notifications.length, method: "native" };
       }
-      if (prefs) prefs.set("customReminderNotificationIds",[]);
-      return {ok:false,reason:"native_required"};
+      if (prefs) prefs.set("customReminderNotificationIds", []);
+      return { ok: false, reason: "native_required" };
     } catch(e) { return {ok:false,error:String(e.message||e)}; }
   }
 
@@ -336,9 +368,10 @@
     try {
       const p = SE.notify && SE.notify.plugin ? SE.notify.plugin() : null;
       const prefs = SE.store && SE.store.prefs;
-      const ids = prefs ? prefs.get("prayerNotificationIds", []) : [];
-      if (p && p.cancel && ids.length) await p.cancel({ notifications: ids.map((id) => ({ id })) });
-      if (prefs) prefs.set("prayerNotificationIds", []);
+      const keys = ["prayerNotificationIds", "homeNightNotificationIds", "customReminderNotificationIds"];
+      const ids = prefs ? keys.flatMap(key => prefs.get(key, []) || []) : [];
+      if (p && p.cancel && ids.length) await p.cancel({ notifications: Array.from(new Set(ids)).map(id => ({ id })) });
+      if (prefs) keys.forEach(key => prefs.set(key, []));
       return true;
     } catch (e) {
       return false;

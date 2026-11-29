@@ -4,12 +4,12 @@
   const SOUND_OPTIONS = [
     { id:"adhan", labelFa:"اذان", labelEn:"Adhan", icon:"🕌" },
     { id:"cheerful-piano", labelFa:"پیانوی شاد", labelEn:"Cheerful piano", icon:"🎹" },
-    { id:"system", labelFa:"صدای پیش‌فرض اعلان", labelEn:"Default notification", icon:"🔔" }
+    { id:"system", labelFa:"زنگ تماس گوشی", labelEn:"Phone ringtone", icon:"📳" }
   ];  const DEFAULT_SOUND = "adhan";
   const TONES = {
     "happy-chime": { file:"alarm_chime.wav", channel:"prayer-happy-chime-v3", notes:[{n:72,d:.16},{n:76,d:.16},{n:79,d:.22},{n:84,d:.34}] , wave:"sine" },
     "morning-bells": { file:"alarm_morning_bells.wav", channel:"prayer-morning-bells-v3", notes:[{n:76,d:.22},{n:83,d:.22},{n:88,d:.28},{n:83,d:.22},{n:88,d:.38}], wave:"sine" },
-    "cheerful-piano": { file:"alarm_cheerful_piano.wav", channel:"prayer-cheerful-piano-v4", notes:[{n:72,d:.18},{n:76,d:.18},{n:79,d:.18},{n:84,d:.18},{n:79,d:.3}], wave:"triangle" },
+    "cheerful-piano": { file:"alarm_cheerful_piano.wav", channel:"prayer-cheerful-piano-v5", notes:[{n:60,d:.30},{n:64,d:.30},{n:67,d:.30},{n:72,d:.48},{n:67,d:.30},{n:69,d:.30},{n:72,d:.30},{n:76,d:.48},{n:72,d:.30},{n:67,d:.65}], wave:"triangle" },
     "soft-marimba": { file:"alarm_soft_marimba.wav", channel:"prayer-soft-marimba-v3", notes:[{n:67,d:.2},{n:72,d:.2},{n:76,d:.2},{n:79,d:.32}], wave:"sine" }
   };
   const ADHAN_FILES = {
@@ -32,14 +32,14 @@
   function soundForNotification(alarmType) {
     const pref=getSoundPref();
     if(pref==="silent") return null;
-    if(pref==="custom-ringtone") return undefined;
+    if(pref==="custom-ringtone"||pref==="system") return undefined;
     if(pref==="adhan") return alarmType==="fajr"?"adhan_fajr.mp3":"adhan.mp3";
     return TONES[pref] ? TONES[pref].file : "default";
   }
   function channelForNotification(alarmType) {
     const pref=getSoundPref();
     if(pref==="silent") return "prayer-silent";
-    if(pref==="custom-ringtone") return SE.store.prefs.get("customRingtoneChannelId", "prayer-ringtone-v2");
+    if(pref==="custom-ringtone"||pref==="system") return SE.store.prefs.get("customRingtoneChannelId", "prayer-ringtone-v3");
     if(pref==="adhan") return alarmType==="fajr"?"prayer-adhan-fajr-v2":"prayer-adhan-v2";
     return TONES[pref] ? TONES[pref].channel : "prayer-ringtone-v2";
   }
@@ -75,7 +75,7 @@
         const osc=ctx.createOscillator(), gain=ctx.createGain();
         osc.type=tone.wave; osc.frequency.value=440*Math.pow(2,(note.n-69)/12);
         gain.gain.setValueAtTime(.0001,start+offset);
-        gain.gain.exponentialRampToValueAtTime(i===0?.19:.14,start+offset+.018);
+        gain.gain.exponentialRampToValueAtTime(i===0?.30:.24,start+offset+.018);
         gain.gain.exponentialRampToValueAtTime(.0001,start+offset+note.d);
         osc.connect(gain); gain.connect(ctx.destination);
         osc.start(start+offset); osc.stop(start+offset+note.d+.025);
@@ -88,7 +88,7 @@
     opts=opts||{};
     const pref=opts.soundMode==="adhan"||opts.soundMode==="system"||TONES[opts.soundMode]?opts.soundMode:getSoundPref();
     if(pref==="silent") return {ok:true,silent:true};
-    if(pref==="custom-ringtone") return {ok:true,nativeChannel:true};
+    if(pref==="custom-ringtone"||pref==="system") return {ok:true,nativeChannel:true};
     if(pref==="adhan") { const r=await playAdhan(alarmType); if(r.ok)return r; }
     if(TONES[pref]) return playTone(pref);
     try {
@@ -101,7 +101,7 @@
   async function preview(id) {
     const pref=id||getSoundPref();
     if(pref==="silent") return {ok:true,silent:true};
-    if(pref==="custom-ringtone") return {ok:true,nativeChannel:true};
+    if(pref==="custom-ringtone"||pref==="system") return {ok:true,nativeChannel:true};
     if(pref==="adhan") {const r=await playAdhan("default");setTimeout(stopAdhan,4000);return r;}
     if(TONES[pref]) return playTone(pref);
     await onAlarmFire("dhuhr"); return {ok:true,beep:true};

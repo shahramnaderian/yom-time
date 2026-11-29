@@ -17,13 +17,21 @@ test("only the three requested alarm sound options are selectable", () => {
     "adhan", "cheerful-piano", "system"
   ]);
   assert.equal(sounds.TONES["cheerful-piano"].file, "alarm_cheerful_piano.wav");
-  assert.equal(sounds.TONES["cheerful-piano"].channel, "prayer-cheerful-piano-v4");
+  assert.equal(sounds.TONES["cheerful-piano"].channel, "prayer-cheerful-piano-v5");
+  assert.equal(sounds.TONES["cheerful-piano"].notes.length, 10);
 });
 
 test("selected cheerful piano maps to its bundled Android notification sound and refreshed channel", () => {
   assert.equal(sounds.setSoundPref("cheerful-piano"), true);
   assert.equal(sounds.soundForNotification("dhuhr"), "alarm_cheerful_piano.wav");
   assert.equal(sounds.channelForNotification("dhuhr"), "prayer-cheerful-piano-v4");
+});
+
+test("phone ringtone uses the native ringtone channel instead of notification default", () => {
+  values.customRingtoneChannelId = "prayer-user-sound-test";
+  sounds.setSoundPref("system");
+  assert.equal(sounds.soundForNotification("dhuhr"), undefined);
+  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-user-sound-test");
 });
 
 test("adhan and legacy silent preferences retain expected behavior", () => {

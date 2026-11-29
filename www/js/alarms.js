@@ -267,13 +267,23 @@
     });
     if (notifications.length && SE.notify && SE.notify.ensurePermission) { const status = await SE.notify.ensurePermission(); if (status !== "granted") return {ok:false,reason:status || "permission_required"}; }
     try {
-      if (native && p && p.schedule) {
-        if(previous.length && p.cancel) { try { await p.cancel({notifications:previous.map(id=>({id}))}); } catch(e) {} }
-        if(notifications.length) await p.schedule({notifications});
+      if (native) {
+        if (!p || typeof p.schedule !== "function") {
+          return {ok:false,reason:"native_notifications_unavailable"};
+        }
+        // On Android, never fall back to setTimeout: timers are lost when the
+        // WebView process is removed from Recents. Schedule the replacement
+        // set first so a transient failure does not erase existing alarms.
+        if (notifications.length) await p.schedule({notifications});
+        if(previous.length && p.cancel) {
+          const keep = new Set(notifications.map(n=>n.id));
+          const obsolete = previous.filter(id=>!keep.has(id));
+          if(obsolete.length) await p.cancel({notifications:obsolete.map(id=>({id}))});
+        }
         if(prefs) prefs.set("homeNightNotificationIds",notifications.map(n=>n.id));
         return {ok:true,count:notifications.length,method:"native"};
       }
-      if(previous.length && native && p && p.cancel) { try { await p.cancel({notifications:previous.map(id=>({id}))}); } catch(e) {} }
+      if(previous.length && p && p.cancel) { try { await p.cancel({notifications:previous.map(id=>({id}))}); } catch(e) {} }
       let count=0;
       notifications.forEach(n=>{const delay=n.schedule.at.getTime()-Date.now();if(delay>0&&delay<48*60*60*1000){setTimeout(()=>{if(SE.notify&&SE.notify.show)SE.notify.show(n.title,n.body,n.extra.type,true);if(SE.sounds&&SE.sounds.onAlarmFire)SE.sounds.onAlarmFire(n.extra.type,n.title,n.body,{soundMode:n.extra.soundMode});},delay);count++;}});
       if(prefs) prefs.set("homeNightNotificationIds",notifications.map(n=>n.id));

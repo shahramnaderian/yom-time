@@ -62,9 +62,9 @@
     }
     if (tone) return { sound: tone.file, channelId: tone.channel };
     if (mode === "silent") return { sound: null, channelId: "prayer-silent" };
-    if (mode === "custom-ringtone") return {
+    if (mode === "custom-ringtone" || mode === "system") return {
       sound: undefined,
-      channelId: prefsChannel("customRingtoneChannelId", "prayer-ringtone-v2")
+      channelId: prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
     };
     return { sound: "adhan.mp3", channelId: key === "fajr" ? "prayer-adhan-fajr-v2" : "prayer-adhan-v2" };
   }
@@ -291,14 +291,14 @@
       const when = new Date(e.at.getTime() - lead * 60000);
       const dayKey = when.toISOString().slice(0,10).replace(/-/g,"");
       const id = Math.abs((e.key + dayKey + "home").split("").reduce((a,c)=>((a<<5)-a)+c.charCodeAt(0),0)) % 2000000000;
-      const allowed = ["adhan", "happy-chime", "cheerful-piano", "custom-ringtone"];
+      const allowed = ["adhan", "happy-chime", "cheerful-piano", "custom-ringtone", "system"];
       const soundMode = allowed.includes(e.sound) ? e.sound : "adhan";
       const tones = SE.sounds && SE.sounds.TONES || {};
       const tone = tones[soundMode];
       const channelId = soundMode === "adhan" ? "home-event-adhan-v2"
-        : soundMode === "custom-ringtone" ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v2")
+        : (soundMode === "custom-ringtone" || soundMode === "system") ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
         : tone.channel;
-      const sound = soundMode === "adhan" ? "adhan.mp3" : soundMode === "custom-ringtone" ? undefined : tone.file;
+      const sound = soundMode === "adhan" ? "adhan.mp3" : (soundMode === "custom-ringtone" || soundMode === "system") ? undefined : tone.file;
       return {id,title:e.label,body:(placeName||"موقعیت شما")+" · "+e.label+" · "+lead+" دقیقه قبل",schedule:{at:when,allowWhileIdle:true},extra:{type:e.key,homeEventAlarm:true,soundMode},channelId,sound,smallIcon:"ic_stat_icon",actionTypeId:"OPEN_APP"};
     });
     if (notifications.length && SE.notify && SE.notify.ensurePermission) { const status = await SE.notify.ensurePermission(); if (status !== "granted") return {ok:false,reason:status || "permission_required"}; }

@@ -108,11 +108,8 @@
     const numberFormat = new Intl.NumberFormat(isFa ? "fa-IR" : "en-US", {useGrouping:false});
     const soundOptions = [
       ["adhan", isFa ? "اذان" : "Adhan"],
-      ["system", isFa ? "زنگ گوشی" : "Phone ringtone"],
       ["happy-chime", isFa ? "زنگ شاد" : "Happy chime"],
-      ["morning-bells", isFa ? "ناقوس صبحگاهی" : "Morning bells"],
       ["cheerful-piano", isFa ? "پیانوی شاد" : "Cheerful piano"],
-      ["soft-marimba", isFa ? "ماریمبای ملایم" : "Soft marimba"],
       ["custom-ringtone", isFa ? "انتخاب از زنگ‌های گوشی…" : "Choose from phone…"]
     ];
 
@@ -125,7 +122,8 @@
       const cfg = eventPrefs[ty.key] || {};
       const lead = Number(cfg.minutes);
       const minutes = Number.isFinite(lead) && lead >= 1 && lead <= 60 ? Math.round(lead) : 5;
-      const selectedSound = cfg.sound || "system";
+      const allowedSounds = ["adhan", "happy-chime", "cheerful-piano", "custom-ringtone"];
+      const selectedSound = allowedSounds.includes(cfg.sound) ? cfg.sound : "adhan";
       const options = soundOptions.map(([id,label]) =>
         '<option value="' + id + '" ' + (selectedSound === id ? "selected" : "") + '>' + label + '</option>'
       ).join("");

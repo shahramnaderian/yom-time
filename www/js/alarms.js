@@ -224,9 +224,13 @@
     const prefs = SE.store && SE.store.prefs;
     const previous = prefs ? prefs.get("prayerNotificationIds", []) : [];
     if (!notifications.length) {
-      if (isNative && p && p.cancel && previous.length) await p.cancel({ notifications: previous.map(id => ({ id })) });
-      if (prefs) prefs.set("prayerNotificationIds", []);
-      return { ok: true, count: 0 };
+      try {
+        if (isNative && p && p.cancel && previous.length) await p.cancel({ notifications: previous.map(id => ({ id })) });
+        if (prefs) prefs.set("prayerNotificationIds", []);
+        return { ok: true, count: 0 };
+      } catch (e) {
+        return { ok: false, error: String(e.message || e) };
+      }
     }
 
     try {

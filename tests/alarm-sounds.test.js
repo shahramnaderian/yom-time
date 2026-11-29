@@ -24,7 +24,7 @@ test("only the three requested alarm sound options are selectable", () => {
 test("selected cheerful piano maps to its bundled Android notification sound and refreshed channel", () => {
   assert.equal(sounds.setSoundPref("cheerful-piano"), true);
   assert.equal(sounds.soundForNotification("dhuhr"), "alarm_cheerful_piano.wav");
-  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-cheerful-piano-v4");
+  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-cheerful-piano-v5");
 });
 
 test("phone ringtone uses the native ringtone channel instead of notification default", () => {

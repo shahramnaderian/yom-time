@@ -167,6 +167,9 @@
       const next = Object.assign({}, current);
       next[key] = Object.assign({enabled:false, minutes:5, sound:"adhan"}, next[key] || {}, patch);
       if (prefs) prefs.set("homeEventAlarms", next);
+      if (typeof SE.homeAlarmScheduler === "function") {
+        Promise.resolve(SE.homeAlarmScheduler()).catch(error => console.error("[YomTime] Alarm reschedule failed", error));
+      }
     };
 
     box.querySelectorAll("[data-alarm-minutes]").forEach((input) => {

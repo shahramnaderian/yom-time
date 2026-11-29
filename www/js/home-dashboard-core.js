@@ -47,10 +47,28 @@ function dateValue(y,m,d){return [y,String(m).padStart(2,"0"),String(d).padStart
 function selectedDate(){const t=todayAt((activeCity&&activeCity.tz)||"Asia/Tehran");return {year:t.year,month:t.month,day:t.day};}
 
 function instantAt(y,m,d,h,mi,tz){
- const guess=Date.UTC(y,m-1,d,h,mi);
- const p=partsAt(new Date(guess),tz);
- const asUTC=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
- return new Date(guess+(guess-asUTC));
+ // Use the same timezone conversion as the monthly prayer-alarm scheduler.
+ // A single offset correction can be wrong around daylight-saving changes
+ // and can shift an alarm by an hour when the first UTC guess is on the
+ // opposite side of a timezone transition.
+ const wallTime=String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0");
+ const dateOnly=new Date(Date.UTC(y,m-1,d,0,0,0,0));
+ if(SE.alarms&&typeof SE.alarms.timeToDate==="function"){
+  const converted=SE.alarms.timeToDate(wallTime,dateOnly,false,tz);
+  if(converted)return converted;
+ }
+ // Defensive fallback for startup order: iteratively solve the local wall
+ // time instead of applying a single potentially stale timezone offset.
+ const desired=Date.UTC(y,m-1,d,h,mi,0,0);
+ let guess=desired;
+ for(let i=0;i<4;i++){
+  const p=partsAt(new Date(guess),tz);
+  const represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+  const correction=desired-represented;
+  if(!correction)break;
+  guess+=correction;
+ }
+ return new Date(guess);
 }
 function fmtDate(d){const noon=new Date(d.year,d.month-1,d.day,12);try{return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(d.year,d.month-1,d.day,12)))}catch(e){return noon.toLocaleDateString("fa-IR")}}
 function cityLabel(c){return SE.place&&SE.place.label?SE.place.label(c,"fa"):(c.city||c.name||"مکان انتخاب‌شده")}

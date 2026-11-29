@@ -39,6 +39,7 @@
       { id: "prayer-happy-chime-v3", name: "زنگ شاد", description: "ملودی شاد و کوتاه برای آلارم نماز", importance: 5, sound: "alarm_chime.wav", vibration: true },
       { id: "prayer-morning-bells-v3", name: "ناقوس صبحگاهی", description: "ملودی زنگی روشن برای آلارم نماز", importance: 5, sound: "alarm_morning_bells.wav", vibration: true },
       { id: "prayer-cheerful-piano-v4", name: "پیانوی شاد", description: "ملودی کوتاه پیانویی برای آلارم نماز", importance: 5, sound: "alarm_cheerful_piano.wav", vibration: true },
+      { id: "prayer-cheerful-piano-v5", name: "پیانوی شاد", description: "ملودی پیانویی شاد و بلندتر برای آلارم نماز", importance: 5, sound: "alarm_cheerful_piano.wav", vibration: true },
       { id: "prayer-soft-marimba-v3", name: "ماریمبای ملایم", description: "ملودی نرم و شاد برای آلارم نماز", importance: 5, sound: "alarm_soft_marimba.wav", vibration: true },
       { id: "home-event-adhan-v2", name: "اذان آلارم‌های صفحه اصلی", description: "پخش اذان برای آلارم‌های انتخابی", importance: 5, sound: "adhan.mp3", vibration: true },
       { id: "home-event-ringtone-v3", name: "زنگ تماس آلارم‌های صفحه اصلی", description: "استفاده از زنگ تماس گوشی برای آلارم‌ها", importance: 5, vibration: true },

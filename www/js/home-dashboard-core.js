@@ -6,22 +6,30 @@ const DEFAULT_CITY={lat:35.6892,lng:51.3890,tz:"Asia/Tehran",city:"تهران",c
 const names=[["fajr","نماز صبح"],["sunrise","طلوع خورشید"],["dhuhr","نماز ظهر"],["asr","نماز عصر"],["maghrib","نماز مغرب"],["isha","نماز عشا"],["nightEnd","پایان شب"],["night1","یک‌سوم شب"],["night2","دوسوم شب"]];
 const nightKeys=["nightEnd","night1","night2"];
 const nightLabels={nightEnd:"پایان شب",night1:"یک‌سوم شب",night2:"دوسوم شب"};
-const DEFAULT_HOME_ALARMS=Object.fromEntries(names.map(([key])=>[key,{enabled:false,minutes:5,sound:"system"}]));
+const DEFAULT_HOME_ALARMS=Object.fromEntries(names.map(([key])=>[key,{enabled:false,minutes:5,sound:"adhan"}]));
 function homeAlarmPrefs(){
  const saved=SE.store&&SE.store.prefs?SE.store.prefs.get("homeEventAlarms",null):null;
  const legacy=SE.store&&SE.store.prefs?SE.store.prefs.get("nightEventAlarms",{}):{};
- const out=Object.assign({},DEFAULT_HOME_ALARMS);
- names.forEach(([key])=>{out[key]=Object.assign({},DEFAULT_HOME_ALARMS[key],saved&&saved[key]||{});});
+ const oldEnabled=SE.alarms&&SE.alarms.getEnabled?SE.alarms.getEnabled():{};
+ const out={};
+ names.forEach(([key])=>{
+  const hasSaved=!!(saved&&saved[key]&&typeof saved[key].enabled==="boolean");
+  out[key]=Object.assign({},DEFAULT_HOME_ALARMS[key],{enabled:hasSaved?saved[key].enabled:!!oldEnabled[key]},saved&&saved[key]||{});
+ });
  nightKeys.forEach(k=>{if(!saved&&legacy[k])out[k]=Object.assign({},out[k],legacy[k]);});
  return out;
 }
 function saveHomeAlarm(key,patch){
- const p=homeAlarmPrefs();p[key]=Object.assign({enabled:false,minutes:5,sound:"system"},p[key]||{},patch);
+ const p=homeAlarmPrefs();
+ p[key]=Object.assign({enabled:false,minutes:5,sound:"adhan"},p[key]||{},patch);
+ p[key].minutes=Math.max(1,Math.min(60,Math.round(Number(p[key].minutes)||5)));
+ if(!["adhan","happy-chime","cheerful-piano","custom-ringtone"].includes(p[key].sound))p[key].sound="adhan";
  if(SE.store&&SE.store.prefs)SE.store.prefs.set("homeEventAlarms",p);
  scheduleHomeAlarms();
 }
 const fa=s=>String(s).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 let activeCity=null;
+let homeAlarmScheduleStatus="";
 function partsAt(date,tz){
  const p=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
  const o={};p.forEach(x=>{if(x.type!=="literal")o[x.type]=Number(x.value)});return o;
@@ -183,9 +191,11 @@ function render(){
  catch(e){$("home-times").innerHTML="<p>محاسبهٔ اوقات در دسترس نیست.</p>";return}
  const nightTimes={nightEnd:ev.nauticalBegin,night1:ev.night1,night2:ev.night2};
  const list=names.map(([key,label])=>({key,label,time:nightKeys.includes(key)?nightTimes[key]:ev[key]})).filter(x=>x.time);
- $("home-times").innerHTML='<div id="home-alarm-schedule-status" role="status" aria-live="polite" hidden style="font-size:.82rem;padding:6px 2px"></div>'+list.map(x=>{
-  const p=homeAlarmPrefs()[x.key]||{enabled:false,minutes:5,sound:"system"};
-  const controls='<div class="home-alarm-controls"><label class="home-alarm-toggle alarm-row" title="وضعیت آلارم"><span class="alarm-name">وضعیت آلارم</span><input type="checkbox" data-home-alarm="'+x.key+'" '+(p.enabled?'checked':'')+'><span class="switch"></span></label><div class="home-alarm-options" '+(!p.enabled?'hidden':'')+'><label>اعلان قبل از زمان<select data-home-minutes="'+x.key+'">'+[1,5,10,15,20,30,45,60,90,120,150,180,240].map(n=>'<option value="'+n+'" '+(Number(p.minutes)===n?'selected':'')+'>'+fa(n)+' دقیقه قبل</option>').join('')+'</select></label><label>صدای آلارم<select data-home-sound="'+x.key+'"><option value="system" '+((p.sound||"system")==="system"?'selected':'')+'>زنگ گوشی</option><option value="adhan" '+(p.sound==="adhan"?'selected':'')+'>اذان</option></select></label></div></div>';
+ $("home-times").innerHTML='<div id="home-alarm-schedule-status" role="status" aria-live="polite" '+(homeAlarmScheduleStatus?'':'hidden')+' style="font-size:.82rem;padding:6px 2px">'+homeAlarmScheduleStatus+'</div>'+list.map(x=>{
+  const p=homeAlarmPrefs()[x.key]||{enabled:false,minutes:5,sound:"adhan"};
+  const soundLabels=[["adhan","اذان"],["happy-chime","زنگ شاد"],["cheerful-piano","پیانوی شاد"],["custom-ringtone","انتخاب از زنگ‌های گوشی…"]];
+  const soundOptions=soundLabels.map(([id,label])=>'<option value="'+id+'" '+((p.sound||"adhan")===id?'selected':'')+'>'+label+'</option>').join("");
+  const controls='<div class="home-alarm-controls"><label class="home-alarm-toggle alarm-row" title="وضعیت آلارم"><span class="alarm-name">وضعیت آلارم</span><input type="checkbox" data-home-alarm="'+x.key+'" '+(p.enabled?'checked':'')+'><span class="switch"></span></label><div class="home-alarm-options" '+(!p.enabled?'hidden':'')+'><label>اعلان قبل از زمان<select data-home-minutes="'+x.key+'">'+Array.from({length:60},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(Number(p.minutes)===n?'selected':'')+'>'+fa(n)+' دقیقه قبل</option>').join('')+'</select></label><label>صدای آلارم<select data-home-sound="'+x.key+'">'+soundOptions+'</select></label></div></div>';
   return '<div class="home-prayer-row home-prayer-row-alarm"><div class="home-prayer-name">'+x.label+'</div><time>'+fa(x.time)+'</time>'+controls+'</div>';
  }).join("");
  $("home-times").querySelectorAll("[data-home-alarm]").forEach(el=>el.addEventListener("change",()=>{
@@ -193,21 +203,42 @@ function render(){
   saveHomeAlarm(el.dataset.homeAlarm,{enabled});if(options)options.hidden=!enabled;
  }));
  $("home-times").querySelectorAll("[data-home-minutes]").forEach(el=>el.addEventListener("change",()=>saveHomeAlarm(el.dataset.homeMinutes,{minutes:Number(el.value)})));
- $("home-times").querySelectorAll("[data-home-sound]").forEach(el=>el.addEventListener("change",()=>saveHomeAlarm(el.dataset.homeSound,{sound:el.value})));
+ $("home-times").querySelectorAll("[data-home-sound]").forEach(el=>el.addEventListener("change",async()=>{
+  const key=el.dataset.homeSound,sound=el.value;
+  if(sound==="custom-ringtone"){
+   const picker=SE.native&&SE.native.plugin?SE.native.plugin("RingtonePicker"):null;
+   if(!picker||!picker.pickNotificationRingtone){el.value=homeAlarmPrefs()[key].sound||"adhan";return;}
+   el.disabled=true;
+   try{
+    const result=await picker.pickNotificationRingtone();
+    if(!result||result.cancelled){el.value=homeAlarmPrefs()[key].sound||"adhan";return;}
+    if(SE.store&&SE.store.prefs)SE.store.prefs.set("customRingtoneChannelId",result.channelId);
+    saveHomeAlarm(key,{sound:"custom-ringtone"});
+   }catch(error){el.value=homeAlarmPrefs()[key].sound||"adhan";}
+   finally{el.disabled=false;}
+   return;
+  }
+  saveHomeAlarm(key,{sound});
+ }));
  if(!render._homeAlarmInteractions){const root=$("home-times");["pointerdown","touchstart","click"].forEach(type=>root.addEventListener(type,e=>{if(e.target.closest(".home-alarm-options"))e.stopPropagation()},true));render._homeAlarmInteractions=true;}
  if(!render._homeAlarmStyle){const st=document.createElement("style");st.textContent=".home-prayer-row-alarm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.home-prayer-row-alarm .home-alarm-controls{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;border-top:1px solid #edf0f2;padding-top:10px}.home-alarm-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:140px;border-radius:11px;background:#edf5fa;padding:8px 12px;color:#657384;font-size:.85rem}.home-alarm-toggle .alarm-name{font-size:.85rem}.home-alarm-toggle input[type=\"checkbox\"]{position:absolute;opacity:0;width:0;height:0}.home-alarm-toggle .switch{width:44px;height:26px;border-radius:13px;background:#ccc;position:relative;transition:background .2s;flex-shrink:0}.home-alarm-toggle .switch::after{content:\"\";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:2px;inset-inline-start:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.home-alarm-toggle input:checked + .switch{background:#246f9e}.home-alarm-toggle input:checked + .switch::after{transform:translateX(-18px)}html[dir=\"ltr\"] .home-alarm-toggle input:checked + .switch::after{transform:translateX(18px)}.home-alarm-options[hidden]{display:none!important}.home-alarm-options{display:flex;flex:1;gap:10px;flex-wrap:wrap}.home-alarm-options label{display:flex;flex:1;min-width:135px;flex-direction:column;gap:5px;color:#657384;font-size:.8rem}.home-alarm-options select{width:100%;min-height:42px;border:1px solid #dce2e8;border-radius:10px;padding:8px;background:#fff;color:#35495a;font:inherit;font-size:.88rem}.home-alarm-toggle input:focus-visible+span{outline:2px solid #246f9e}";document.head.appendChild(st);render._homeAlarmStyle=true;}
 }
 let homeAlarmScheduleInFlight=null;
+let homeAlarmScheduleAgain=false;
 function setHomeAlarmScheduleStatus(message,isError){
+ homeAlarmScheduleStatus=message||"";
  const host=$("home-alarm-schedule-status");
  if(!host)return;
- host.textContent=message||"";
- host.hidden=!message;
+ host.textContent=homeAlarmScheduleStatus;
+ host.hidden=!homeAlarmScheduleStatus;
  host.style.color=isError?"#b42318":"#287548";
 }
 async function scheduleHomeAlarms(){
  if(!activeCity||!SE.alarms||!SE.alarms.scheduleHomeEvents)return {ok:false,reason:"not_ready"};
- if(homeAlarmScheduleInFlight)return homeAlarmScheduleInFlight;
+ if(homeAlarmScheduleInFlight){
+  homeAlarmScheduleAgain=true;
+  return homeAlarmScheduleInFlight;
+ }
  homeAlarmScheduleInFlight=(async()=>{
   try{
    const tz=activeCity.tz||"Asia/Tehran",now=todayAt(tz),events=[],prefs=homeAlarmPrefs();
@@ -219,7 +250,7 @@ async function scheduleHomeAlarms(){
      const p=prefs[key]||{};if(!p.enabled)continue;
      const tm=nightKeys.includes(key)?nightTimes[key]:ev[key];if(!tm)continue;
      const hm=tm.split(":").map(Number);
-     events.push({key,label,at:instantAt(y,m,d,hm[0],hm[1],tz),minutes:Number.isFinite(Number(p.minutes))?Math.max(1,Math.min(60,Number(p.minutes))):5,sound:p.sound||"system"});
+     events.push({key,label,at:instantAt(y,m,d,hm[0],hm[1],tz),minutes:Number.isFinite(Number(p.minutes))?Math.max(1,Math.min(60,Number(p.minutes))):5,sound:p.sound||"adhan"});
     }
    }
    const result=await SE.alarms.scheduleHomeEvents(events,cityLabel(activeCity));
@@ -235,10 +266,17 @@ async function scheduleHomeAlarms(){
    console.error("[YomTime] Home alarm scheduling error:",e);
    setHomeAlarmScheduleStatus("خطا در ثبت آلارم: "+String(e&&e.message||e),true);
    return {ok:false,error:String(e&&e.message||e)};
-  }finally{homeAlarmScheduleInFlight=null;}
+  }finally{
+   homeAlarmScheduleInFlight=null;
+   if(homeAlarmScheduleAgain){
+    homeAlarmScheduleAgain=false;
+    Promise.resolve().then(()=>scheduleHomeAlarms());
+   }
+  }
  })();
  return homeAlarmScheduleInFlight;
 }
+SE.homeAlarmScheduler=scheduleHomeAlarms;
 function init(){
  // Rebuild alarms when Android brings the app back after exact-alarm access
  // changes or a long period without opening the app.

@@ -27,8 +27,8 @@ public class RingtonePickerPlugin extends Plugin {
     @PluginMethod
     public void pickNotificationRingtone(PluginCall call) {
         Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
-        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION);
-        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose alarm sound");
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE);
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose phone ringtone");
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
@@ -51,7 +51,7 @@ public class RingtonePickerPlugin extends Plugin {
         Uri uri = result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
         if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         android.media.Ringtone ringtone = uri == null ? null : RingtoneManager.getRingtone(getContext(), uri);
-        String title = ringtone == null ? "Default notification" : ringtone.getTitle(getContext());
+        String title = ringtone == null ? "Default phone ringtone" : ringtone.getTitle(getContext());
         String uriText = uri == null ? "" : uri.toString();
         String channelId = createSoundChannel(uri, title);
         getContext().getSharedPreferences(PREFS, 0).edit()
@@ -91,10 +91,10 @@ public class RingtonePickerPlugin extends Plugin {
             if (manager != null && manager.getNotificationChannel(channelId) == null) {
                 NotificationChannel channel = new NotificationChannel(channelId,
                     "Yom Time · " + title, NotificationManager.IMPORTANCE_HIGH);
-                channel.setDescription("Selected phone sound for Yom Time alarms");
+                channel.setDescription("Selected phone ringtone for Yom Time alarms");
                 AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
                 channel.setSound(uri, attrs);
                 channel.enableVibration(true);
                 manager.createNotificationChannel(channel);

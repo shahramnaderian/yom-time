@@ -6,7 +6,8 @@ const tracks = {
   alarm_chime: [[72,.18],[76,.18],[79,.24],[84,.38]],
   alarm_morning_bells: [[76,.24],[83,.24],[88,.30],[83,.24],[88,.42]],
   alarm_cheerful_piano: [[60,.30],[64,.30],[67,.30],[72,.48],[67,.30],[69,.30],[72,.30],[76,.48],[72,.30],[67,.65]],
-  alarm_soft_marimba: [[67,.22],[72,.22],[76,.22],[79,.36]]
+  alarm_soft_marimba: [[67,.22],[72,.22],[76,.22],[79,.36]],
+  alarm_notification_bell: [[79,.20],[84,.28],[79,.20],[76,.35]]
 };
 function midiHz(n){return 440*Math.pow(2,(n-69)/12);}
 function render(notes){

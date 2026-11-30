@@ -341,7 +341,15 @@ async function scheduleCustomReminder(settings) {
       const time = String(settings.time || "09:00").split(":").map(Number);
       if (time.length !== 2 || !Number.isInteger(time[0]) || !Number.isInteger(time[1]) || time[0] < 0 || time[0] > 23 || time[1] < 0 || time[1] > 59) return { ok:false, reason:"invalid_time" };
       const title = String(settings.text || "یادآوری دلخواه").trim().slice(0,120) || "یادآوری دلخواه";
-      const soundMode = settings.sound === "adhan" ? "adhan" : "system";
+      const allowedReminderSounds = ["adhan", "happy-chime", "notification-bell", "cheerful-piano", "system", "custom-ringtone"];
+      const soundMode = allowedReminderSounds.includes(settings.sound) ? settings.sound : "system";
+      const tone = SE.sounds && SE.sounds.TONES ? SE.sounds.TONES[soundMode] : null;
+      const reminderChannel = soundMode === "adhan" ? "custom-reminder-adhan-v2"
+        : (soundMode === "system" || soundMode === "custom-ringtone") ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
+        : (tone && tone.channel) || "custom-reminder-ringtone-v2";
+      const reminderSound = soundMode === "adhan" ? "adhan.mp3"
+        : (soundMode === "system" || soundMode === "custom-ringtone") ? undefined
+        : (tone && tone.file);
       const notifications = [];
       const base = new Date();
       for (let i=0;i<30;i++) {
@@ -349,7 +357,7 @@ async function scheduleCustomReminder(settings) {
         if (when.getTime() <= Date.now()+15000) continue;
         const dayKey = when.getFullYear()*10000+(when.getMonth()+1)*100+when.getDate();
         const id = 300000000 + (dayKey % 1000000);
-        notifications.push({id,title:"یادآوری دلخواه",body:title,schedule:{at:when,allowWhileIdle:true},extra:{type:"custom-reminder",soundMode},channelId:soundMode==="adhan"?"custom-reminder-adhan-v2":"custom-reminder-ringtone-v2",sound:soundMode==="adhan"?"adhan.mp3":"default",smallIcon:"ic_stat_icon",actionTypeId:"OPEN_APP"});
+        notifications.push({id,title:"یادآوری دلخواه",body:title,schedule:{at:when,allowWhileIdle:true},extra:{type:"custom-reminder",soundMode},channelId:reminderChannel,sound:reminderSound,smallIcon:"ic_stat_icon",actionTypeId:"OPEN_APP"});
       }
       if (notifications.length && SE.notify && SE.notify.ensurePermission) {
         const status = await SE.notify.ensurePermission();

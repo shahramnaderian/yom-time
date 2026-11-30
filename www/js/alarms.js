@@ -405,7 +405,11 @@ async function scheduleCustomReminder(settings) {
       const prefs = SE.store && SE.store.prefs;
       const keys = ["prayerNotificationIds", "homeNightNotificationIds", "customReminderNotificationIds"];
       const ids = prefs ? keys.flatMap(key => prefs.get(key, []) || []) : [];
-      if (p && p.cancel && ids.length) await p.cancel({ notifications: Array.from(new Set(ids)).map(id => ({ id })) });
+      if (ids.length) {
+        const ringing = SE.native && SE.native.plugin ? SE.native.plugin("RingingAlarm") : null;
+        if (ringing && ringing.cancel) await ringing.cancel({ids:Array.from(new Set(ids))});
+        else if (p && p.cancel) await p.cancel({ notifications: Array.from(new Set(ids)).map(id => ({ id })) });
+      }
       if (prefs) keys.forEach(key => prefs.set(key, []));
       return true;
     } catch (e) {

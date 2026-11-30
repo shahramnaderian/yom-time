@@ -3,8 +3,10 @@
   const SE = g.SE = g.SE || {};
   const SOUND_OPTIONS = [
     { id:"adhan", labelFa:"اذان", labelEn:"Adhan", icon:"🕌" },
+    { id:"happy-chime", labelFa:"زنگ شاد", labelEn:"Happy chime", icon:"🔔" },
+    { id:"notification-bell", labelFa:"زنگ اعلان", labelEn:"Notification bell", icon:"🛎️" },
     { id:"cheerful-piano", labelFa:"پیانوی شاد", labelEn:"Cheerful piano", icon:"🎹" },
-    { id:"system", labelFa:"زنگ تماس گوشی", labelEn:"Phone ringtone", icon:"📳" }
+    { id:"system", labelFa:"زنگ گوشی", labelEn:"Phone ringtone", icon:"📳" }
   ];  const DEFAULT_SOUND = "adhan";
   const TONES = {
     "happy-chime": { file:"alarm_chime.wav", channel:"prayer-happy-chime-v3", notes:[{n:72,d:.16},{n:76,d:.16},{n:79,d:.22},{n:84,d:.34}] , wave:"sine" },

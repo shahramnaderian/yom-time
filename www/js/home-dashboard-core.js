@@ -268,7 +268,7 @@ async function scheduleHomeAlarms(){
  homeAlarmScheduleInFlight=(async()=>{
   try{
    const tz=activeCity.tz||"Asia/Tehran",now=todayAt(tz),events=[],prefs=homeAlarmPrefs();
-   for(let offset=0;offset<7;offset++){
+   for(let offset=0;offset<30;offset++){
     const dt=new Date(Date.UTC(now.year,now.month-1,now.day+offset)),y=dt.getUTCFullYear(),m=dt.getUTCMonth()+1,d=dt.getUTCDate();
     const ev=SE.place.timesFor(activeCity,y,m,d,SE.methods&&SE.methods.getCurrentMethod?SE.methods.getCurrentMethod():"legacy");
     const nightTimes={nightEnd:ev.nauticalBegin,night1:ev.night1,night2:ev.night2};
@@ -286,7 +286,7 @@ async function scheduleHomeAlarms(){
     setHomeAlarmScheduleStatus("ثبت آلارم ناموفق بود. مجوز اعلان و آلارم دقیق گوشی را بررسی کنید.",true);
     return result||{ok:false,reason};
    }
-   setHomeAlarmScheduleStatus(events.length?"آلارم‌ها برای روزهای آینده ثبت شدند.":"هیچ آلارم فعالی انتخاب نشده است.",false);
+   setHomeAlarmScheduleStatus(events.length?"آلارم‌ها برای ۳۰ روز آینده ثبت شدند و با باز شدن برنامه دوباره تمدید می‌شوند.":"هیچ آلارم فعالی انتخاب نشده است.",false);
    return result;
   }catch(e){
    console.error("[YomTime] Home alarm scheduling error:",e);

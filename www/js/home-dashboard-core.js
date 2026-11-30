@@ -19,7 +19,7 @@ function homeAlarmPrefs(){
  nightKeys.forEach(k=>{if(!saved&&legacy[k])out[k]=Object.assign({},out[k],legacy[k]);});
  let migrated=false;
  names.forEach(([key])=>{
-  if(!["adhan","happy-chime","cheerful-piano","custom-ringtone"].includes(out[key].sound)){
+  if(!["adhan","happy-chime","notification-bell","cheerful-piano","custom-ringtone"].includes(out[key].sound)){
    out[key].sound="adhan";migrated=true;
   }
   out[key].minutes=Math.max(1,Math.min(60,Math.round(Number(out[key].minutes)||5)));
@@ -31,7 +31,7 @@ function saveHomeAlarm(key,patch){
  const p=homeAlarmPrefs();
  p[key]=Object.assign({enabled:false,minutes:5,sound:"adhan"},p[key]||{},patch);
  p[key].minutes=Math.max(1,Math.min(60,Math.round(Number(p[key].minutes)||5)));
- if(!["adhan","happy-chime","cheerful-piano","custom-ringtone"].includes(p[key].sound))p[key].sound="adhan";
+ if(!["adhan","happy-chime","notification-bell","cheerful-piano","custom-ringtone"].includes(p[key].sound))p[key].sound="adhan";
  if(SE.store&&SE.store.prefs)SE.store.prefs.set("homeEventAlarms",p);
  scheduleHomeAlarms();
 }
@@ -219,7 +219,7 @@ function render(){
  const list=names.map(([key,label])=>({key,label,time:nightKeys.includes(key)?nightTimes[key]:ev[key]})).filter(x=>x.time);
  $("home-times").innerHTML='<div id="home-alarm-schedule-status" role="status" aria-live="polite" '+(homeAlarmScheduleStatus?'':'hidden')+' style="font-size:.82rem;padding:6px 2px">'+homeAlarmScheduleStatus+'</div>'+list.map(x=>{
   const p=homeAlarmPrefs()[x.key]||{enabled:false,minutes:5,sound:"adhan"};
-  const soundLabels=[["adhan","اذان"],["happy-chime","زنگ شاد"],["cheerful-piano","پیانوی شاد"],["custom-ringtone","انتخاب از زنگ‌های گوشی…"]];
+  const soundLabels=[["adhan","اذان"],["happy-chime","زنگ شاد"],["notification-bell","زنگ اعلان"],["cheerful-piano","پیانوی شاد"],["custom-ringtone","انتخاب از زنگ‌های گوشی…"]];
   const soundOptions=soundLabels.map(([id,label])=>'<option value="'+id+'" '+((p.sound||"adhan")===id?'selected':'')+'>'+label+'</option>').join("");
   const controls='<div class="home-alarm-controls"><label class="home-alarm-toggle alarm-row" title="وضعیت آلارم"><span class="alarm-name">وضعیت آلارم</span><input type="checkbox" data-home-alarm="'+x.key+'" '+(p.enabled?'checked':'')+'><span class="switch"></span></label><div class="home-alarm-options" '+(!p.enabled?'hidden':'')+'><label>اعلان قبل از زمان<select data-home-minutes="'+x.key+'">'+Array.from({length:60},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(Number(p.minutes)===n?'selected':'')+'>'+fa(n)+' دقیقه قبل</option>').join('')+'</select></label><label>صدای آلارم<select data-home-sound="'+x.key+'">'+soundOptions+'</select></label></div></div>';
   return '<div class="home-prayer-row home-prayer-row-alarm"><div class="home-prayer-name">'+x.label+'</div><time>'+fa(x.time)+'</time>'+controls+'</div>';
@@ -351,7 +351,7 @@ function init(){
       const permission=SE.notify&&SE.notify.ensurePermission?await SE.notify.ensurePermission():"denied";
       if(permission!=="granted"){if(status)status.textContent="برای آزمایش، اجازه اعلان را فعال کنید.";return;}
       if(SE.notify&&SE.notify.show)await SE.notify.show("یادآوری دلخواه",c.text,"custom-reminder",true);
-      if(SE.sounds&&SE.sounds.onAlarmFire)await SE.sounds.onAlarmFire("custom-reminder","یادآوری دلخواه",c.text,{soundMode:c.sound==="adhan"?"adhan":"system"});
+      if(SE.sounds&&SE.sounds.onAlarmFire)await SE.sounds.onAlarmFire("custom-reminder","یادآوری دلخواه",c.text,{soundMode:c.sound||"system"});
       if(status)status.textContent="اعلان آزمایشی ارسال شد.";
      });}
     }

@@ -310,6 +310,14 @@
     }
     try {
       if (native) {
+        const ringing = SE.native && SE.native.plugin ? SE.native.plugin("RingingAlarm") : null;
+        if (ringing && typeof ringing.schedule === "function") {
+          if (previous.length && ringing.cancel) await ringing.cancel({ids:previous});
+          const alarms = unique.map(n => ({id:n.id,at:n.schedule.at.getTime(),title:n.title,body:n.body,sound:n.extra.soundMode}));
+          if (alarms.length) await ringing.schedule({alarms});
+          if (prefs) prefs.set("homeNightNotificationIds", alarms.map(n=>n.id));
+          return {ok:true,count:alarms.length,method:"native-exact-ringing"};
+        }
         if (!p || typeof p.schedule !== "function") return {ok:false,reason:"native_notifications_unavailable"};
         // Cancel the tracked previous schedule first. Repeated scheduling and
         // edits must not leave old triggers behind to ring at stale times.
@@ -334,7 +342,11 @@ async function scheduleCustomReminder(settings) {
     const previous = prefs ? prefs.get("customReminderNotificationIds", []) : [];
     try {
       if (!settings.enabled) {
-        if (native && p && p.cancel && previous.length) await p.cancel({ notifications: previous.map(id => ({ id })) });
+        if (native && previous.length) {
+          const ringing = SE.native && SE.native.plugin ? SE.native.plugin("RingingAlarm") : null;
+          if (ringing && ringing.cancel) await ringing.cancel({ids:previous});
+          else if (p && p.cancel) await p.cancel({ notifications: previous.map(id => ({ id })) });
+        }
         if (prefs) prefs.set("customReminderNotificationIds", []);
         return { ok: true, count: 0, disabled: true };
       }
@@ -364,6 +376,14 @@ async function scheduleCustomReminder(settings) {
         if (status !== "granted") return {ok:false,reason:status};
       }
       if (native) {
+        const ringing = SE.native && SE.native.plugin ? SE.native.plugin("RingingAlarm") : null;
+        if (ringing && typeof ringing.schedule === "function") {
+          if (previous.length && ringing.cancel) await ringing.cancel({ids:previous});
+          const alarms = notifications.map(n=>({id:n.id,at:n.schedule.at.getTime(),title:n.title,body:n.body,sound:n.extra.soundMode}));
+          if (alarms.length) await ringing.schedule({alarms});
+          if (prefs) prefs.set("customReminderNotificationIds",alarms.map(n=>n.id));
+          return {ok:true,count:alarms.length,method:"native-exact-ringing"};
+        }
         if (!p || typeof p.schedule !== "function") return { ok: false, reason: "native_notifications_unavailable" };
         if (notifications.length) await p.schedule({ notifications });
         if (previous.length && p.cancel) {

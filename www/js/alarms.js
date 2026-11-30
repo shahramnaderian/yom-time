@@ -292,7 +292,7 @@
       const when = new Date(e.at.getTime() - lead * 60000);
       const dayKey = when.toISOString().slice(0,10).replace(/-/g,"");
       const id = Math.abs((e.key + dayKey + "home").split("").reduce((a,c)=>((a<<5)-a)+c.charCodeAt(0),0)) % 2000000000;
-      const allowed = ["adhan", "happy-chime", "cheerful-piano", "custom-ringtone", "system"];
+      const allowed = ["adhan", "happy-chime", "notification-bell", "cheerful-piano", "custom-ringtone", "system"];
       const soundMode = allowed.includes(e.sound) ? e.sound : "adhan";
       const tones = SE.sounds && SE.sounds.TONES || {};
       const tone = tones[soundMode];

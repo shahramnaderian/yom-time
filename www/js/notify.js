@@ -37,6 +37,7 @@
       { id: "prayer-adhan-fajr-v2", name: "اذان نماز صبح", description: "پخش فایل اذان صبح", importance: 5, sound: "adhan_fajr.mp3", vibration: true },
       { id: "prayer-ringtone-v3", name: "زنگ تماس گوشی برای نمازها", description: "استفاده از زنگ تماس انتخاب‌شده گوشی", importance: 5, vibration: true },
       { id: "prayer-happy-chime-v3", name: "زنگ شاد", description: "ملودی شاد و کوتاه برای آلارم نماز", importance: 5, sound: "alarm_chime.wav", vibration: true },
+      { id: "prayer-notification-bell-v1", name: "زنگ اعلان", description: "صدای زنگ اعلان برای یادآوری روزانه", importance: 5, sound: "alarm_notification_bell.wav", vibration: true },
       { id: "prayer-morning-bells-v3", name: "ناقوس صبحگاهی", description: "ملودی زنگی روشن برای آلارم نماز", importance: 5, sound: "alarm_morning_bells.wav", vibration: true },
       { id: "prayer-cheerful-piano-v4", name: "پیانوی شاد", description: "ملودی کوتاه پیانویی برای آلارم نماز", importance: 5, sound: "alarm_cheerful_piano.wav", vibration: true },
       { id: "prayer-cheerful-piano-v5", name: "پیانوی شاد", description: "ملودی پیانویی شاد و بلندتر برای آلارم نماز", importance: 5, sound: "alarm_cheerful_piano.wav", vibration: true },

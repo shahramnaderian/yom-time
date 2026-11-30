@@ -260,7 +260,7 @@
       const permission=SE.notify&&SE.notify.ensurePermission?await SE.notify.ensurePermission():"denied";
       if(permission!=="granted"){if(status)status.textContent="برای آزمایش، اجازه اعلان را فعال کنید.";return;}
       if(SE.notify&&SE.notify.show)await SE.notify.show("یادآوری دلخواه",cfg.text,"custom-reminder",true);
-      if(SE.sounds&&SE.sounds.onAlarmFire)await SE.sounds.onAlarmFire("custom-reminder","یادآوری دلخواه",cfg.text,{soundMode:cfg.sound==="adhan"?"adhan":"system"});
+      if(SE.sounds&&SE.sounds.onAlarmFire)await SE.sounds.onAlarmFire("custom-reminder","یادآوری دلخواه",cfg.text,{soundMode:cfg.sound||"system"});
       if(status)status.textContent="اعلان آزمایشی ارسال شد.";
     });}
   }

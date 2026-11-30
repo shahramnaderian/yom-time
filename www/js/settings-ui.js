@@ -117,6 +117,7 @@
     const soundOptions = [
       ["adhan", isFa ? "اذان" : "Adhan"],
       ["happy-chime", isFa ? "زنگ شاد" : "Happy chime"],
+      ["notification-bell", isFa ? "زنگ اعلان" : "Notification bell"],
       ["cheerful-piano", isFa ? "پیانوی شاد" : "Cheerful piano"],
       ["custom-ringtone", isFa ? "انتخاب از زنگ‌های گوشی…" : "Choose from phone…"]
     ];
@@ -130,7 +131,7 @@
       const cfg = eventPrefs[ty.key] || {};
       const lead = Number(cfg.minutes);
       const minutes = Number.isFinite(lead) && lead >= 1 && lead <= 60 ? Math.round(lead) : 5;
-      const allowedSounds = ["adhan", "happy-chime", "cheerful-piano", "custom-ringtone"];
+      const allowedSounds = ["adhan", "happy-chime", "notification-bell", "cheerful-piano", "custom-ringtone"];
       const selectedSound = allowedSounds.includes(cfg.sound) ? cfg.sound : "adhan";
       const options = soundOptions.map(([id,label]) =>
         '<option value="' + id + '" ' + (selectedSound === id ? "selected" : "") + '>' + label + '</option>'

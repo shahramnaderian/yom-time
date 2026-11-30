@@ -78,7 +78,7 @@ jobs:
           src = Path("native/android")
           base = Path("android/app/src/main/java/app/yomtime/owghat")
           base.mkdir(parents=True, exist_ok=True)
-          for name in ("RingingAlarmPlugin.java", "AlarmReceiver.java", "AlarmStopReceiver.java", "AlarmRingingService.java"):
+          for name in ("RingingAlarmPlugin.java", "AlarmReceiver.java", "AlarmStopReceiver.java", "AlarmRingingService.java", "AlarmBootReceiver.java"):
               (base / name).write_text((src / name).read_text())
           activity = base / "MainActivity.java"
           code = activity.read_text()
@@ -91,13 +91,13 @@ jobs:
               activity.write_text(code)
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           xml = manifest.read_text()
-          perms = ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK", "android.permission.WAKE_LOCK"]
+          perms = ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK", "android.permission.WAKE_LOCK", "android.permission.RECEIVE_BOOT_COMPLETED"]
           for perm in perms:
               if f'android:name="{perm}"' not in xml:
                   xml = xml.replace("<application", f'<uses-permission android:name="{perm}" />\n    <application', 1)
           declarations = """
               <receiver android:name=".AlarmReceiver" android:exported="false" />
-              <receiver android:name=".AlarmStopReceiver" android:exported="false" />
+              <receiver android:name=".AlarmStopReceiver" android:exported="false" />\n              <receiver android:name=".AlarmBootReceiver" android:enabled="true" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>
               <service android:name=".AlarmRingingService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
           """
           if "android:name=\".AlarmRingingService\"" not in xml:

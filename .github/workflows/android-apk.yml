@@ -70,6 +70,39 @@ jobs:
           print("Registered RingtonePickerPlugin in", activity)
           PY
 
+      - name: Install native exact ringing alarm service
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          src = Path("native/android")
+          base = Path("android/app/src/main/java/app/yomtime/owghat")
+          base.mkdir(parents=True, exist_ok=True)
+          for name in ("RingingAlarmPlugin.java", "AlarmReceiver.java", "AlarmStopReceiver.java", "AlarmRingingService.java"):
+              (base / name).write_text((src / name).read_text())
+          activity = base / "MainActivity.java"
+          code = activity.read_text()
+          if "RingingAlarmPlugin.class" not in code:
+              code = code.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport app.yomtime.owghat.RingingAlarmPlugin;")
+              code = code.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(RingingAlarmPlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
+              activity.write_text(code)
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          xml = manifest.read_text()
+          perms = ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK", "android.permission.WAKE_LOCK"]
+          for perm in perms:
+              if f'android:name="{perm}"' not in xml:
+                  xml = xml.replace("<application", f'<uses-permission android:name="{perm}" />\n    <application', 1)
+          declarations = """
+              <receiver android:name=".AlarmReceiver" android:exported="false" />
+              <receiver android:name=".AlarmStopReceiver" android:exported="false" />
+              <service android:name=".AlarmRingingService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+          """
+          if "android:name=\".AlarmRingingService\"" not in xml:
+              xml = xml.replace("</application>", declarations + "\n    </application>")
+          manifest.write_text(xml)
+          print("Installed native exact-alarm plugin, ringing service, receivers and manifest declarations.")
+          PY
+
       - name: Render high-resolution launcher icons
         run: |
           sudo apt-get update

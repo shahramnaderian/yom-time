@@ -286,7 +286,8 @@
     const native = SE.platform && SE.platform.isNative && SE.platform.isNative();
     const prefs = SE.store && SE.store.prefs;
     const previous = prefs ? prefs.get("homeNightNotificationIds", []) : [];
-    const notifications = (events || []).filter(e => e.at && e.at.getTime() - getLeadMinutes(e.minutes) * 60000 > Date.now()).map(e => {
+    const now = Date.now();
+    const notifications = (events || []).filter(e => e.at instanceof Date && Number.isFinite(e.at.getTime()) && e.at.getTime() - getLeadMinutes(e.minutes) * 60000 > now).map(e => {
       const lead = getLeadMinutes(e.minutes);
       const when = new Date(e.at.getTime() - lead * 60000);
       const dayKey = when.toISOString().slice(0,10).replace(/-/g,"");
@@ -297,37 +298,35 @@
       const tone = tones[soundMode];
       const channelId = soundMode === "adhan" ? "home-event-adhan-v2"
         : (soundMode === "custom-ringtone" || soundMode === "system") ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
-        : tone.channel;
-      const sound = soundMode === "adhan" ? "adhan.mp3" : (soundMode === "custom-ringtone" || soundMode === "system") ? undefined : tone.file;
+        : (tone && tone.channel) || "home-event-adhan-v2";
+      const sound = soundMode === "adhan" ? "adhan.mp3" : (soundMode === "custom-ringtone" || soundMode === "system") ? undefined : (tone && tone.file);
       return {id,title:e.label,body:(placeName||"موقعیت شما")+" · "+e.label+" · "+lead+" دقیقه قبل",schedule:{at:when,allowWhileIdle:true},extra:{type:e.key,homeEventAlarm:true,soundMode},channelId,sound,smallIcon:"ic_stat_icon",actionTypeId:"OPEN_APP"};
     });
-    if (notifications.length && SE.notify && SE.notify.ensurePermission) { const status = await SE.notify.ensurePermission(); if (status !== "granted") return {ok:false,reason:status || "permission_required"}; }
+    // Remove duplicate IDs from the generated set.
+    const unique = Array.from(new Map(notifications.map(n => [n.id, n])).values());
+    if (unique.length && SE.notify && SE.notify.ensurePermission) {
+      const status = await SE.notify.ensurePermission();
+      if (status !== "granted") return {ok:false,reason:status || "permission_required"};
+    }
     try {
       if (native) {
-        if (!p || typeof p.schedule !== "function") {
-          return {ok:false,reason:"native_notifications_unavailable"};
-        }
-        // On Android, never fall back to setTimeout: timers are lost when the
-        // WebView process is removed from Recents. Schedule the replacement
-        // set first so a transient failure does not erase existing alarms.
-        if (notifications.length) await p.schedule({notifications});
-        if(previous.length && p.cancel) {
-          const keep = new Set(notifications.map(n=>n.id));
-          const obsolete = previous.filter(id=>!keep.has(id));
-          if(obsolete.length) await p.cancel({notifications:obsolete.map(id=>({id}))});
-        }
-        if(prefs) prefs.set("homeNightNotificationIds",notifications.map(n=>n.id));
-        return {ok:true,count:notifications.length,method:"native"};
+        if (!p || typeof p.schedule !== "function") return {ok:false,reason:"native_notifications_unavailable"};
+        // Cancel the tracked previous schedule first. Repeated scheduling and
+        // edits must not leave old triggers behind to ring at stale times.
+        if (previous.length && p.cancel) await p.cancel({notifications:Array.from(new Set(previous)).map(id=>({id}))});
+        if (unique.length) await p.schedule({notifications:unique});
+        if (prefs) prefs.set("homeNightNotificationIds",unique.map(n=>n.id));
+        return {ok:true,count:unique.length,method:"native"};
       }
       if(previous.length && p && p.cancel) { try { await p.cancel({notifications:previous.map(id=>({id}))}); } catch(e) {} }
       let count=0;
-      notifications.forEach(n=>{const delay=n.schedule.at.getTime()-Date.now();if(delay>0&&delay<48*60*60*1000){setTimeout(()=>{if(SE.notify&&SE.notify.show)SE.notify.show(n.title,n.body,n.extra.type,true);if(SE.sounds&&SE.sounds.onAlarmFire)SE.sounds.onAlarmFire(n.extra.type,n.title,n.body,{soundMode:n.extra.soundMode});},delay);count++;}});
-      if(prefs) prefs.set("homeNightNotificationIds",notifications.map(n=>n.id));
+      unique.forEach(n=>{const delay=n.schedule.at.getTime()-Date.now();if(delay>0&&delay<48*60*60*1000){setTimeout(()=>{if(SE.notify&&SE.notify.show)SE.notify.show(n.title,n.body,n.extra.type,true);if(SE.sounds&&SE.sounds.onAlarmFire)SE.sounds.onAlarmFire(n.extra.type,n.title,n.body,{soundMode:n.extra.soundMode});},delay);count++;}});
+      if(prefs) prefs.set("homeNightNotificationIds",unique.map(n=>n.id));
       return {ok:true,count,method:"web"};
     } catch(e) { return {ok:false,error:String(e.message||e)}; }
   }
 
-  async function scheduleCustomReminder(settings) {
+async function scheduleCustomReminder(settings) {
     settings = settings || {};
     const prefs = SE.store && SE.store.prefs;
     const p = SE.notify && SE.notify.plugin ? SE.notify.plugin() : null;

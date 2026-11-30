@@ -84,7 +84,10 @@ jobs:
           code = activity.read_text()
           if "RingingAlarmPlugin.class" not in code:
               code = code.replace("import com.getcapacitor.BridgeActivity;", "import com.getcapacitor.BridgeActivity;\nimport app.yomtime.owghat.RingingAlarmPlugin;")
-              code = code.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(RingingAlarmPlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
+              if "registerPlugin(RingtonePickerPlugin.class);" in code:
+                  code = code.replace("registerPlugin(RingtonePickerPlugin.class);", "registerPlugin(RingtonePickerPlugin.class);\n        registerPlugin(RingingAlarmPlugin.class);")
+              else:
+                  code = code.replace("public class MainActivity extends BridgeActivity {", "public class MainActivity extends BridgeActivity {\n    @Override public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(RingingAlarmPlugin.class);\n        super.onCreate(savedInstanceState);\n    }")
               activity.write_text(code)
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           xml = manifest.read_text()

@@ -14,11 +14,13 @@ const sounds = require("../www/js/sounds.js");
 
 test("only the three requested alarm sound options are selectable", () => {
   assert.deepEqual(sounds.SOUND_OPTIONS.map(option => option.id), [
-    "adhan", "cheerful-piano", "system"
+    "adhan", "happy-chime", "notification-bell", "cheerful-piano", "system"
   ]);
   assert.equal(sounds.TONES["cheerful-piano"].file, "alarm_cheerful_piano.wav");
   assert.equal(sounds.TONES["cheerful-piano"].channel, "prayer-cheerful-piano-v5");
   assert.equal(sounds.TONES["cheerful-piano"].notes.length, 10);
+  assert.equal(sounds.TONES["happy-chime"].file, "alarm_chime.wav");
+  assert.equal(sounds.TONES["notification-bell"].file, "alarm_notification_bell.wav");
 });
 
 test("selected cheerful piano maps to its bundled Android notification sound and refreshed channel", () => {

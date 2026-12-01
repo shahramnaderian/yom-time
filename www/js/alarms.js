@@ -292,7 +292,7 @@
       const when = new Date(e.at.getTime() - lead * 60000);
       const dayKey = when.toISOString().slice(0,10).replace(/-/g,"");
       const id = Math.abs((e.key + dayKey + "home").split("").reduce((a,c)=>((a<<5)-a)+c.charCodeAt(0),0)) % 2000000000;
-      const allowed = ["adhan", "happy-chime", "notification-bell", "cheerful-piano", "custom-ringtone", "system"];
+      const allowed = ["adhan", "soft-ping", "happy-chime", "notification-bell", "cheerful-piano", "custom-ringtone", "system"];
       const soundMode = allowed.includes(e.sound) ? e.sound : "adhan";
       const tones = SE.sounds && SE.sounds.TONES || {};
       const tone = tones[soundMode];
@@ -353,7 +353,7 @@ async function scheduleCustomReminder(settings) {
       const time = String(settings.time || "09:00").split(":").map(Number);
       if (time.length !== 2 || !Number.isInteger(time[0]) || !Number.isInteger(time[1]) || time[0] < 0 || time[0] > 23 || time[1] < 0 || time[1] > 59) return { ok:false, reason:"invalid_time" };
       const title = String(settings.text || "یادآوری دلخواه").trim().slice(0,120) || "یادآوری دلخواه";
-      const allowedReminderSounds = ["adhan", "happy-chime", "notification-bell", "cheerful-piano", "system", "custom-ringtone"];
+      const allowedReminderSounds = ["adhan", "soft-ping", "happy-chime", "notification-bell", "cheerful-piano", "system", "custom-ringtone"];
       const soundMode = allowedReminderSounds.includes(settings.sound) ? settings.sound : "system";
       const tone = SE.sounds && SE.sounds.TONES ? SE.sounds.TONES[soundMode] : null;
       const reminderChannel = soundMode === "adhan" ? "custom-reminder-adhan-v2"

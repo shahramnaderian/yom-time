@@ -3,12 +3,14 @@
   const SE = g.SE = g.SE || {};
   const SOUND_OPTIONS = [
     { id:"adhan", labelFa:"اذان", labelEn:"Adhan", icon:"🕌" },
+    { id:"soft-ping", labelFa:"صدای نرم اعلان", labelEn:"Soft notification ping", icon:"🔔" },
     { id:"happy-chime", labelFa:"زنگ شاد", labelEn:"Happy chime", icon:"🔔" },
     { id:"notification-bell", labelFa:"زنگ اعلان", labelEn:"Notification bell", icon:"🛎️" },
     { id:"cheerful-piano", labelFa:"پیانوی شاد", labelEn:"Cheerful piano", icon:"🎹" },
     { id:"system", labelFa:"زنگ گوشی", labelEn:"Phone ringtone", icon:"📳" }
   ];  const DEFAULT_SOUND = "adhan";
   const TONES = {
+    "soft-ping": { file:"soft_ping.mp3", channel:"prayer-soft-ping-v1", notes:[{n:78,d:.22},{n:84,d:.28}], wave:"sine" },
     "happy-chime": { file:"alarm_chime.wav", channel:"prayer-happy-chime-v3", notes:[{n:72,d:.16},{n:76,d:.16},{n:79,d:.22},{n:84,d:.34}] , wave:"sine" },
     "notification-bell": { file:"alarm_notification_bell.wav", channel:"prayer-notification-bell-v1", notes:[{n:79,d:.20},{n:84,d:.28},{n:79,d:.20},{n:76,d:.35}], wave:"sine" },
     "morning-bells": { file:"alarm_morning_bells.wav", channel:"prayer-morning-bells-v3", notes:[{n:76,d:.22},{n:83,d:.22},{n:88,d:.28},{n:83,d:.22},{n:88,d:.38}], wave:"sine" },

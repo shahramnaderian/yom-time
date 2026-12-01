@@ -43,6 +43,8 @@ jobs:
 
       - name: Verify bundled Adhan audio
         run: |
+          curl -L --fail --silent --show-error https://slapalert.com/sounds/message-chime/download/ogg -o /tmp/soft-ping.ogg || curl -L --fail --silent --show-error https://sfxmint.com/dl/ui-chime-72.mp3 -o www/sounds/soft-ping.mp3
+          test -s www/sounds/soft-ping.mp3
           test -s www/sounds/adhan.mp3
           # Keep the Android build installable even if the optional Fajr recording is absent.
           if [ ! -s www/sounds/adhan-fajr.mp3 ]; then
@@ -137,6 +139,7 @@ jobs:
           mkdir -p android/app/src/main/res/raw android/app/src/main/res/drawable
           cp www/sounds/adhan.mp3 android/app/src/main/res/raw/adhan.mp3
           cp www/sounds/adhan-fajr.mp3 android/app/src/main/res/raw/adhan_fajr.mp3
+          cp www/sounds/soft-ping.mp3 android/app/src/main/res/raw/soft_ping.mp3
           python3 -m pip install --quiet cairosvg
           python3 - <<'PY'
           from pathlib import Path

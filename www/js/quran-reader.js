@@ -145,8 +145,8 @@
     }
     return allVersesPromise;
   }
-  function showResults(title, items, emptyText) {
-    var root = document.getElementById("quran-search-results");
+  function showResults(title, items, emptyText, targetRoot) {
+    var root = targetRoot || document.getElementById("quran-search-results");
     if (!root) return;
     root.hidden = false;
     root.replaceChildren();
@@ -196,8 +196,8 @@
       if (matches.length > 100) setStatus(message("۱۰۰ نتیجهٔ نخست نمایش داده شد؛ " + matches.length + " نتیجه پیدا شد.", "Showing first 100 of " + matches.length + " results."));
     } catch (error) { setStatus(message("جست‌وجو انجام نشد؛ اتصال اینترنت را بررسی کنید.", "Search failed. Check your internet connection.")); console.error(error); }
   }
-  async function findSimilar(source) {
-    var root = document.getElementById("quran-search-results");
+  async function findSimilar(source, targetRoot) {
+    var root = targetRoot || document.getElementById("quran-search-results");
     var currentSurah = Number(source && source.surahNumber);
     var currentAyah = Number(source && source.ayahNumber);
     if (root) { root.hidden = false; root.textContent = message("در حال جست‌وجوی آیات مشابه در متن کامل قرآن…", "Searching the full Quran for similar verses…"); }
@@ -206,7 +206,7 @@
       var all = await loadAllVerses();
       var sourceSet = new Set(tokens(source && source.arabic));
       if (sourceSet.size < 2) {
-        showResults(message("آیات مشابه", "Similar verses"), [], message("واژگان کافی برای مقایسهٔ این آیه وجود ندارد.", "This verse does not contain enough distinct words to compare."));
+        showResults(message("آیات مشابه", "Similar verses"), [], message("واژگان کافی برای مقایسهٔ این آیه وجود ندارد.", "This verse does not contain enough distinct words to compare."), root);
         setStatus(message("برای این آیه واژگان کافی جهت مقایسه پیدا نشد.", "Not enough distinct words were found to compare this verse."));
         return;
       }
@@ -222,11 +222,11 @@
         .slice(0,20);
       showResults(message("آیات مشابه از نظر واژگان (" + scored.length + " نتیجه)", "Lexically similar verses (" + scored.length + " results)"),
         scored.map(function (x) { return x.verse; }),
-        message("آیهٔ دیگری با دست‌کم دو واژهٔ مشترک پیدا نشد.", "No other verse with at least two shared words was found."));
+        message("آیهٔ دیگری با دست‌کم دو واژهٔ مشترک پیدا نشد.", "No other verse with at least two shared words was found."), root);
       setStatus(message(scored.length + " آیهٔ مشابه بر اساس واژگان متن عربی پیدا شد.", scored.length + " lexically similar verses found."));
     } catch (error) {
       showResults(message("جست‌وجوی آیات مشابه انجام نشد", "Similar-verse search failed"), [],
-        message("متن کامل قرآن در دسترس نیست. برنامه را یک‌بار ببندید و باز کنید؛ اگر مشکل ادامه داشت، نسخهٔ جدید را نصب کنید.", "The full Quran text is unavailable. Restart the app; if the problem continues, install the updated version."));
+        message("متن کامل قرآن در دسترس نیست. برنامه را یک‌بار ببندید و باز کنید؛ اگر مشکل ادامه داشت، نسخهٔ جدید را نصب کنید.", "The full Quran text is unavailable. Restart the app; if the problem continues, install the updated version."), root);
       setStatus(message("جست‌وجوی آیات مشابه ناموفق بود؛ جزئیات خطا ثبت شد.", "Similar-verse search failed; error details were logged."));
       console.error("Quran similar-verse search:", error);
     }
@@ -254,9 +254,26 @@
           if (!article || !arabicText || !select.value) return;
           var ayahNumber = Number((article.id || "").replace("quran-ayah-", ""));
           if (!ayahNumber) return;
+          // Keep the result list attached to the verse whose button was pressed.
+          versesRoot.querySelectorAll(".quran-similar-btn.is-active").forEach(function (other) {
+            if (other !== button) {
+              other.classList.remove("is-active");
+              other.setAttribute("aria-expanded", "false");
+              var oldResults = other.nextElementSibling;
+              if (oldResults && oldResults.classList.contains("quran-inline-similar-results")) oldResults.remove();
+            }
+          });
+          var inlineResults = button.nextElementSibling;
+          if (!inlineResults || !inlineResults.classList.contains("quran-inline-similar-results")) {
+            inlineResults = document.createElement("div");
+            inlineResults.className = "quran-inline-similar-results quran-search-results";
+            button.insertAdjacentElement("afterend", inlineResults);
+          }
+          button.classList.add("is-active");
+          button.setAttribute("aria-expanded", "true");
           button.disabled = true;
           button.textContent = message("در حال جست‌وجو…", "Searching…");
-          findSimilar({ surahNumber:Number(select.value), ayahNumber:ayahNumber, arabic:arabicText.textContent })
+          findSimilar({ surahNumber:Number(select.value), ayahNumber:ayahNumber, arabic:arabicText.textContent }, inlineResults)
             .finally(function () {
               button.disabled = false;
               button.textContent = message("آیات مشابه", "Similar verses");

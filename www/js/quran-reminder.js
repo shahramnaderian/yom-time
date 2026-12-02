@@ -3,7 +3,7 @@
   const SE = g.SE = g.SE || {};
 
   const REMINDER_ID = 900001;
-  const DEFAULTS = { enabled: true, hour: 17, minute: 0, pages: 2 };
+  const DEFAULTS = { enabled: false, hour: 17, minute: 0, pages: 2 };
 
   function getSettings() {
     const s = SE.store && SE.store.prefs
@@ -139,6 +139,7 @@
   function autoStart() {
     try {
       if (getSettings().enabled) scheduleOnce({});
+      else disable();
     } catch (e) {}
   }
   if (g.document) {

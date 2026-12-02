@@ -132,8 +132,8 @@
       const id = editId.value || ("meeting-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8));
       if (sound.value === "custom-ringtone") {
         const nativePlugin = SE.native && SE.native.plugin ? SE.native.plugin("RingtonePicker") : null;
-        if (!nativePlugin || !nativePlugin.pickNotificationRingtone) { say("انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است."); return; }
-        try { const result = await nativePlugin.pickNotificationRingtone(); if (!result || !result.channelId) return; SE.store.prefs.set("customRingtoneChannelId", result.channelId); }
+        if (!nativePlugin || !nativePlugin.pickPhoneRingtone) { say("انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است."); return; }
+        try { const result = await nativePlugin.pickPhoneRingtone(); if (!result || !result.channelId) return; SE.store.prefs.set("customRingtoneChannelId", result.channelId); }
         catch (e) { say("انتخاب زنگ گوشی انجام نشد."); return; }
       }
       const record = { id, title: name, day: Number(day.value), time: time.value, reminder: Number(reminder.value), sound: sound.value === "custom-ringtone" ? "custom-ringtone" : "adhan", location: location.value.trim(), enabled: !!(enabled && enabled.checked) };

@@ -14,7 +14,7 @@
     return String(s||"").toLowerCase()
       .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"")
       .replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
-      .replace(/[يى]/g,"ي").replace(/[ك]/g,"ک").replace(/[ـ۞۩]/g,"")
+      .replace(/[يىی]/g,"ي").replace(/[كک]/g,"ك").replace(/[ـ۞۩]/g,"")
       .replace(/[^\u0600-\u06FFa-z0-9\s]/gi," ")
       .replace(/\s+/g," ").trim();
   }
@@ -36,12 +36,12 @@
     return allPromise;
   }
   function parseRef(text){
-    var m=String(text).match(/(?:^|\\s)(\\d{1,3})\\s*[:：/٫،-]\\s*(\\d{1,3})(?:\\s|$)/);
+    var normalized=String(text).replace(/[۰-۹٠-٩]/g,function(d){return String(d.charCodeAt(0)>=1632&&d.charCodeAt(0)<=1641?d.charCodeAt(0)-1632:d.charCodeAt(0)-1776);});\n    var m=normalized.match(/(?:^|\\s)(\\d{1,3})\\s*[:：/٫،-]\\s*(\\d{1,3})(?:\\s|$)/);
     if(!m)return null;var s=Number(m[1]),a=Number(m[2]);return s>=1&&s<=114&&a>=1?{surah:s,ayah:a}:null;
   }
   function score(item,queryWords,phrase){
     var ar=words(item.arabic),fa=words(item.translation),set=new Set(ar.concat(fa)),common=0;
-    queryWords.forEach(function(w){if(set.has(w))common++;});
+    queryWords.forEach(function(w){if(set.has(w)||Array.from(set).some(function(token){return token.length>3&&(token.indexOf(w)===0||w.indexOf(token)===0);}))common++;});
     var value=common/Math.max(1,queryWords.length);
     if(phrase&&normalize(item.arabic+" "+item.translation).includes(phrase))value+=1;
     return {item:item,score:value,common:common};

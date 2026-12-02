@@ -175,6 +175,8 @@
             title: msg.title,
             body: msg.body,
             schedule: { at: date },
+            sound: SE.sounds && SE.sounds.soundForNotification ? SE.sounds.soundForNotification("zakat_reminder") : "adhan.mp3",
+            channelId: SE.sounds && SE.sounds.channelForNotification ? SE.sounds.channelForNotification("zakat_reminder") : "prayer-adhan-v2",
             extra: { type: "zakat_reminder", day: cfg.day },
             smallIcon: "ic_stat_icon",
             actionTypeId: "OPEN_APP"

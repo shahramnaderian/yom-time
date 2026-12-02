@@ -359,7 +359,18 @@ function init(){
    setTimeout(bindOnce,80);
   }catch(e){}
  }
- setInterval(render,1000);
+ // Do not rebuild the alarm controls every second: replacing innerHTML while a
+ // checkbox is being tapped can discard the native change event on Android.
+ // Prayer times only need a full render when the selected city's calendar day
+ // changes; city changes already call render() directly.
+ let renderedDay="";
+ const refreshDayIfNeeded=()=>{
+  const d=selectedDate();
+  const key=d.year+"-"+d.month+"-"+d.day;
+  if(key!==renderedDay){renderedDay=key;render();}
+ };
+ refreshDayIfNeeded();
+ setInterval(refreshDayIfNeeded,30000);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

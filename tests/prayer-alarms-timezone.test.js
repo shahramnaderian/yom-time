@@ -1,8 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
+const prefValues = {};
 global.SE = {
-  store: { prefs: { get(_key, fallback) { return fallback; }, set() {} } },
+  store: { prefs: {
+    get(key, fallback) { return Object.hasOwn(prefValues, key) ? prefValues[key] : fallback; },
+    set(key, value) { prefValues[key] = value; }
+  } },
   notify: { async ensurePermission() { return "granted"; }, plugin() { return null; } },
   platform: { isNative: () => false },
   sabtReminder: {
@@ -72,6 +76,7 @@ test("invalid prayer time strings are ignored", () => {
 });
 
 test("monthly alarms stop when notification permission or exact-alarm access is unavailable", async () => {
+  prefValues.alarms = { fajr: true };
   global.SE.notify.ensurePermission = async () => "exact_alarm_denied";
   const result = await alarms.scheduleForMonth([[1, "", "05:00"]], "Test", "fa", {
     year: 2099, month: 1, calendar: "g", timeZone: "Asia/Tehran"

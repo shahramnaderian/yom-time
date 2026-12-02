@@ -58,7 +58,6 @@
       similarButton.type = "button";
       similarButton.className = "quran-similar-btn";
       similarButton.textContent = message("آیات مشابه", "Similar verses");
-      similarButton.addEventListener("click", function () { findSimilar({ surahNumber:Number(select.value), ayahNumber:ayah.numberInSurah, arabic:ayah.text }); });
       article.appendChild(similarButton);
       versesRoot.appendChild(article);
     });
@@ -109,27 +108,40 @@
   }
   function loadAllVerses() {
     if (!allVersesPromise) {
-      allVersesPromise = Promise.all([
-        getJson(api + "/quran/" + arabicEdition),
-        getJson(api + "/quran/" + translationEdition)
-      ]).then(function (sets) {
-        var ar = sets[0].surahs || [], fa = sets[1].surahs || [], out = [];
-        if (ar.length !== 114 || fa.length !== 114) throw new Error("Complete offline Quran corpus is required");
-        ar.forEach(function (surah, index) {
-          var translatedSurah = fa[index];
-          if (!translatedSurah || translatedSurah.number !== surah.number ||
-              !Array.isArray(surah.ayahs) || !Array.isArray(translatedSurah.ayahs) ||
-              translatedSurah.ayahs.length !== surah.ayahs.length) {
-            throw new Error("Arabic and Moezzi translation are not aligned");
-          }
-          surah.ayahs.forEach(function (ayah, ayahIndex) {
-            out.push({ surahNumber:surah.number, surahName:surah.name, ayahNumber:ayah.numberInSurah,
-              arabic:ayah.text, translation:translatedSurah.ayahs[ayahIndex].text });
-          });
-        });
-        if (out.length !== 6236) throw new Error("Offline Quran corpus must contain 6,236 verses");
-        return out;
-      }).catch(function (error) { allVersesPromise = null; throw error; });
+      // Read the bundled, validated Quran corpus directly. This avoids depending
+      // on two separate API-shaped requests when the app is running in Android.
+      allVersesPromise = (window.YomQuranData && typeof window.YomQuranData.loadCorpus === "function"
+        ? window.YomQuranData.loadCorpus().then(function (corpus) {
+            var out = [];
+            (corpus.surahs || []).forEach(function (surah) {
+              (surah.ayahs || []).forEach(function (ayah) {
+                out.push({ surahNumber:surah.number, surahName:surah.name, ayahNumber:ayah.numberInSurah,
+                  arabic:ayah.text, translation:ayah.translation });
+              });
+            });
+            if (out.length !== 6236) throw new Error("Bundled Quran corpus must contain 6,236 verses");
+            return out;
+          })
+        : Promise.all([
+            getJson(api + "/quran/" + arabicEdition),
+            getJson(api + "/quran/" + translationEdition)
+          ]).then(function (sets) {
+            var ar = sets[0].surahs || [], fa = sets[1].surahs || [], out = [];
+            if (ar.length !== 114 || fa.length !== 114) throw new Error("Complete Quran corpus is required");
+            ar.forEach(function (surah, index) {
+              var translatedSurah = fa[index];
+              if (!translatedSurah || translatedSurah.number !== surah.number ||
+                  !Array.isArray(surah.ayahs) || !Array.isArray(translatedSurah.ayahs) ||
+                  translatedSurah.ayahs.length !== surah.ayahs.length) throw new Error("Arabic and translation are not aligned");
+              surah.ayahs.forEach(function (ayah, ayahIndex) {
+                out.push({ surahNumber:surah.number, surahName:surah.name, ayahNumber:ayah.numberInSurah,
+                  arabic:ayah.text, translation:translatedSurah.ayahs[ayahIndex].text });
+              });
+            });
+            if (out.length !== 6236) throw new Error("Quran corpus must contain 6,236 verses");
+            return out;
+          })
+      ).catch(function (error) { allVersesPromise = null; throw error; });
     }
     return allVersesPromise;
   }
@@ -232,6 +244,25 @@
         select.appendChild(option);
       });
       select.addEventListener("change", function () { loadSurah(Number(select.value)); });
+      if (!versesRoot.dataset.similarBound) {
+        versesRoot.dataset.similarBound = "1";
+        versesRoot.addEventListener("click", function (event) {
+          var button = event.target.closest(".quran-similar-btn");
+          if (!button || !versesRoot.contains(button) || button.disabled) return;
+          var article = button.closest(".quran-verse");
+          var arabicText = article && article.querySelector(".quran-arabic");
+          if (!article || !arabicText || !select.value) return;
+          var ayahNumber = Number((article.id || "").replace("quran-ayah-", ""));
+          if (!ayahNumber) return;
+          button.disabled = true;
+          button.textContent = message("در حال جست‌وجو…", "Searching…");
+          findSimilar({ surahNumber:Number(select.value), ayahNumber:ayahNumber, arabic:arabicText.textContent })
+            .finally(function () {
+              button.disabled = false;
+              button.textContent = message("آیات مشابه", "Similar verses");
+            });
+        });
+      }
       var searchButton = document.getElementById("quran-search-button");
       var searchInput = document.getElementById("quran-search-input");
       if (searchButton) searchButton.addEventListener("click", searchQuran);

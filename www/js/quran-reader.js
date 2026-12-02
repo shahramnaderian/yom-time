@@ -23,6 +23,7 @@
     });
   }
   async function getJson(url) {
+    if (window.YomQuranData) { try { return await window.YomQuranData.getJson(url); } catch (e) { console.info("Local Quran corpus unavailable; using online/cache fallback."); } }
     try {
       var response = await fetch(url, { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("HTTP " + response.status);

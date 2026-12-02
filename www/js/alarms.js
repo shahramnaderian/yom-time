@@ -14,8 +14,8 @@
   ];
 
   const DEFAULT_ENABLED = {
-    fajr: true, sunrise: false, dhuhr: true, asr: true,
-    maghrib: true, isha: true, night1: true, night2: true
+    fajr: false, sunrise: false, dhuhr: false, asr: false,
+    maghrib: false, isha: false, night1: false, night2: false
   };
 
   function getEnabled() {

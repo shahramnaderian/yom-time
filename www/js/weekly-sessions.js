@@ -30,7 +30,15 @@
   function load() {
     try {
       const value = SE.store.prefs.get(STORAGE_KEY, []);
-      return Array.isArray(value) ? value.filter(x => x && x.id && x.title && validTime(x.time) && Number.isInteger(x.day) && x.day >= 0 && x.day <= 6) : [];
+      if (!Array.isArray(value)) return [];
+      let changed = false;
+      const items = value.filter(x => x && x.id && x.title && validTime(x.time) && Number.isInteger(x.day) && x.day >= 0 && x.day <= 6).map(item => {
+        const sound = item.sound === "system" || item.sound === "custom-ringtone" ? "custom-ringtone" : "adhan";
+        if (item.sound !== sound) changed = true;
+        return Object.assign({}, item, {sound});
+      });
+      if (changed) SE.store.prefs.set(STORAGE_KEY, items);
+      return items;
     } catch (e) { return []; }
   }
   function save(items) { SE.store.prefs.set(STORAGE_KEY, items); }
@@ -75,7 +83,9 @@
           title: "یادآوری جلسه: " + item.title,
           body,
           schedule: { at: alarm },
-          extra: { type: "weekly-session", sessionId: item.id, meetingDate: dateKey }
+          channelId: item.sound === "custom-ringtone" ? prefs.get("customRingtoneChannelId", "prayer-ringtone-v3") : "weekly-session-adhan-v1",
+          sound: item.sound === "custom-ringtone" ? undefined : "adhan.mp3",
+          extra: { type: "weekly-session", sessionId: item.id, meetingDate: dateKey, soundMode: item.sound === "custom-ringtone" ? "custom-ringtone" : "adhan" }
         });
       }
     });
@@ -91,7 +101,7 @@
     root.dataset.initialized = "true";
     const form = $("#weekly-form"), list = $("#weekly-list"), status = $("#weekly-status");
     const editId = $("#weekly-edit-id"), title = $("#weekly-title"), day = $("#weekly-day");
-    const time = $("#weekly-time"), reminder = $("#weekly-reminder"), location = $("#weekly-location");
+    const time = $("#weekly-time"), reminder = $("#weekly-reminder"), sound = $("#weekly-sound"), location = $("#weekly-location");
     const cancel = $("#weekly-cancel");
     const lang = () => (SE.i18n && SE.i18n.lang) || document.documentElement.lang || "fa";
     const days = () => lang() === "en" ? DAYS_EN : DAYS_FA;
@@ -119,7 +129,13 @@
       if (!name || !validTime(time.value)) { say("عنوان و ساعت معتبر وارد کنید."); return; }
       const items = load();
       const id = editId.value || ("meeting-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8));
-      const record = { id, title: name, day: Number(day.value), time: time.value, reminder: Number(reminder.value), location: location.value.trim(), enabled: true };
+      if (sound.value === "custom-ringtone") {
+        const nativePlugin = SE.native && SE.native.plugin ? SE.native.plugin("RingtonePicker") : null;
+        if (!nativePlugin || !nativePlugin.pickNotificationRingtone) { say("انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است."); return; }
+        try { const result = await nativePlugin.pickNotificationRingtone(); if (!result || !result.channelId) return; SE.store.prefs.set("customRingtoneChannelId", result.channelId); }
+        catch (e) { say("انتخاب زنگ گوشی انجام نشد."); return; }
+      }
+      const record = { id, title: name, day: Number(day.value), time: time.value, reminder: Number(reminder.value), sound: sound.value === "custom-ringtone" ? "custom-ringtone" : "adhan", location: location.value.trim(), enabled: true };
       const index = items.findIndex(x => x.id === id);
       if (index >= 0) items[index] = record; else items.push(record);
       save(items); resetForm(); render();
@@ -133,7 +149,7 @@
         const item = items.find(x => x.id === edit.getAttribute("data-edit"));
         if (!item) return;
         editId.value = item.id; title.value = item.title; day.value = String(item.day);
-        time.value = item.time; reminder.value = String(item.reminder || 0);
+        time.value = item.time; reminder.value = String(item.reminder || 0); sound.value = item.sound === "custom-ringtone" ? "custom-ringtone" : "adhan";
         location.value = item.location || ""; cancel.hidden = false; title.focus();
       } else if (del) {
         const id = del.getAttribute("data-delete");

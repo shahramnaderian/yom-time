@@ -354,3 +354,17 @@ button.ghost { border-color:#176348;color:#176348; }
 .quran-translation { border-top:1px solid #edf0eb;margin-top:12px;padding-top:10px;font-size:1rem;line-height:2;color:#43594e; }
 .quran-translation[hidden] { display:none!important; }
 .quran-loading { text-align:center;color:#718078;padding:24px; }
+
+.quran-search { border-bottom:1px solid #e8eee8;padding-bottom:12px;margin-bottom:12px; }
+.quran-search-row { display:flex;gap:8px; }
+.quran-search-row input { flex:1;min-width:0;border:1px solid #dce8dd;border-radius:12px;padding:11px;background:#fffefa;color:#18372e;font:inherit; }
+.quran-search-row button { white-space:nowrap;padding:9px 14px; }
+.quran-similar-mode { margin-top:9px;width:100%; }
+.quran-search-hint { font-size:.78rem;color:#718078;margin:8px 0 0; }
+.quran-search-results { margin:12px 0;display:grid;gap:9px; }
+.quran-search-results[hidden] { display:none!important; }
+.quran-result { border:1px solid #dce8dd;background:#fffefa;border-radius:13px;padding:12px;text-align:right; }
+.quran-result-ref { font-size:.78rem;color:#176348;font-weight:700;margin-bottom:7px; }
+.quran-result-ar { font-family:"Noto Naskh Arabic","Amiri",serif;font-size:1.2rem;line-height:2;direction:rtl; }
+.quran-result-fa { border-top:1px solid #edf0eb;padding-top:7px;margin-top:7px;line-height:1.9; }
+.quran-similar-btn { margin-top:10px;border:1px solid #cbdccc;border-radius:9px;padding:6px 10px;background:#f4f8f3;color:#176348;font:inherit;font-size:.8rem; }

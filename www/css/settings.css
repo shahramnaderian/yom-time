@@ -127,3 +127,10 @@ html[dir="ltr"] .alarm-row input:checked + .switch::after { transform: translate
 .worship-howto span{font-size:.9rem}
 .worship-howto small{color:var(--muted);line-height:1.7}
 .worship-prayer small{margin-inline-start:auto;color:#9a6b00;font-weight:700;white-space:nowrap}
+
+.custom-reminder-toggle{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+.custom-reminder-toggle .switch{pointer-events:none}
+.custom-reminder-toggle.is-on .switch{background:var(--brand,#C22928)}
+.custom-reminder-toggle.is-on .switch::after{transform:translateX(-18px)}
+html[dir="ltr"] .custom-reminder-toggle.is-on .switch::after{transform:translateX(18px)}
+.custom-reminder-toggle:focus-visible{outline:2px solid var(--brand,#C22928);outline-offset:2px}

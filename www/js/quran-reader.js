@@ -62,6 +62,17 @@
       versesRoot.appendChild(article);
     });
   }
+  async function loadSurahFromOfflineCorpus(number) {
+    var urls=[api+"/quran/"+arabicEdition,api+"/quran/"+translationEdition];
+    var cached=await Promise.all(urls.map(cachedResponse));
+    if(!cached[0]||!cached[1]||!cached[0].data||!cached[1].data) return false;
+    var ar=(cached[0].data.surahs||[]).find(function(s){return s.number===number;});
+    var fa=(cached[1].data.surahs||[]).find(function(s){return s.number===number;});
+    if(!ar||!fa||ar.ayahs.length!==fa.ayahs.length) return false;
+    renderVerses(ar,fa);
+    setStatus(message("نمایش از نسخهٔ ذخیره‌شدهٔ آفلاین · "+ar.ayahs.length+" آیه","Showing saved offline text · "+ar.ayahs.length+" verses"));
+    return true;
+  }
   async function loadSurah(number) {
     var current = ++requestId;
     versesRoot.innerHTML = '<div class="quran-loading">' + message("در حال دریافت آیات…", "Loading verses…") + '</div>';

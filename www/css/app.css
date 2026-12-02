@@ -367,6 +367,13 @@ button.ghost { border-color:#176348;color:#176348; }
 .quran-result-ref { font-size:.78rem;color:#176348;font-weight:700;margin-bottom:7px; }
 .quran-result-ar { font-family:"Noto Naskh Arabic","Amiri",serif;font-size:1.2rem;line-height:2;direction:rtl; }
 .quran-result-fa { border-top:1px solid #edf0eb;padding-top:7px;margin-top:7px;line-height:1.9; }
+
+.quran-similar-btn.is-active { background:#176348;color:#fff;border-color:#176348; }
+.quran-similar-btn:disabled { opacity:.78;cursor:wait; }
+.quran-inline-similar-results { margin:9px 0 12px;padding:10px;border:1px solid #d5e5d7;border-radius:12px;background:#f7fbf6;display:grid;gap:9px; }
+.quran-inline-similar-results[hidden] { display:none!important; }
+.quran-inline-similar-results .quran-result { background:#fff; }
+
 .quran-similar-btn { margin-top:10px;border:1px solid #cbdccc;border-radius:9px;padding:6px 10px;background:#f4f8f3;color:#176348;font:inherit;font-size:.8rem; }
 
 .quran-result-clickable { cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease; }

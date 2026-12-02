@@ -196,14 +196,14 @@
         const sound = select.value;
         if (sound === "custom-ringtone") {
           const nativePlugin = SE.native && SE.native.plugin ? SE.native.plugin("RingtonePicker") : null;
-          if (!nativePlugin || !nativePlugin.pickNotificationRingtone) {
+          if (!nativePlugin || !nativePlugin.pickPhoneRingtone) {
             toast(isFa ? "انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است." : "Phone sound selection is available in the Android app.");
             renderAlarmToggles();
             return;
           }
           select.disabled = true;
           try {
-            const result = await nativePlugin.pickNotificationRingtone();
+            const result = await nativePlugin.pickPhoneRingtone();
             if (!result || result.cancelled) { renderAlarmToggles(); return; }
             if (prefs) prefs.set("customRingtoneChannelId", result.channelId);
             saveEventPref(key, {sound:"custom-ringtone"});
@@ -257,8 +257,8 @@
       const cfg=read();if(!cfg.time||!cfg.text){if(status)status.textContent="ساعت و متن یادآوری را وارد کنید.";return;}
       if (cfg.sound === "custom-ringtone") {
         const nativePlugin=SE.native&&SE.native.plugin?SE.native.plugin("RingtonePicker"):null;
-        if(!nativePlugin||!nativePlugin.pickNotificationRingtone){toast(lang()==="en"?"Phone sound selection is available in the Android app.":"انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است.");return;}
-        try { const result=await nativePlugin.pickNotificationRingtone(); if(!result||!result.channelId)return; SE.store.prefs.set("customRingtoneChannelId",result.channelId); }
+        if(!nativePlugin||!nativePlugin.pickPhoneRingtone){toast(lang()==="en"?"Phone sound selection is available in the Android app.":"انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است.");return;}
+        try { const result=await nativePlugin.pickPhoneRingtone(); if(!result||!result.channelId)return; SE.store.prefs.set("customRingtoneChannelId",result.channelId); }
         catch(e){toast(lang()==="en"?"Could not select phone ringtone.":"انتخاب زنگ گوشی انجام نشد.");return;}
       }
       if(SE.store&&SE.store.prefs)SE.store.prefs.set("customDailyReminder",cfg);
@@ -513,13 +513,13 @@
       ringtoneButton.dataset.bound="1";
       ringtoneButton.addEventListener("click",async()=>{
         const nativePlugin=SE.native&&SE.native.plugin?SE.native.plugin("RingtonePicker"):null;
-        if(!nativePlugin||!nativePlugin.pickNotificationRingtone){
+        if(!nativePlugin||!nativePlugin.pickPhoneRingtone){
           toast(lang()==="en"?"Phone sound selection is available in the Android app.":"انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است.");
           return;
         }
         ringtoneButton.disabled=true;
         try{
-          const result=await nativePlugin.pickNotificationRingtone();
+          const result=await nativePlugin.pickPhoneRingtone();
           if(!result||result.cancelled)return;
           if(SE.store&&SE.store.prefs)SE.store.prefs.set("customRingtoneChannelId",result.channelId);
           SE.sounds.setSoundPref("custom-ringtone");

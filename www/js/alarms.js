@@ -46,27 +46,22 @@
     const prefs = SE.store && SE.store.prefs;
     const map = prefs ? (prefs.get("homeEventAlarms", {}) || {}) : {};
     const configured = map[key] && map[key].sound;
-    if (configured) return configured;
+    if (configured === "system") return "custom-ringtone";
+    if (configured === "custom-ringtone") return configured;
     return "adhan";
   }
 
   function notificationSoundForEvent(key) {
     const mode = getEventSound(key);
     const sounds = SE.sounds || {};
-    const tone = sounds.TONES && sounds.TONES[mode];
-    if (mode === "adhan") {
-      return {
-        sound: key === "fajr" ? "adhan_fajr.mp3" : "adhan.mp3",
-        channelId: key === "fajr" ? "prayer-adhan-fajr-v2" : "prayer-adhan-v2"
-      };
-    }
-    if (tone) return { sound: tone.file, channelId: tone.channel };
-    if (mode === "silent") return { sound: null, channelId: "prayer-silent" };
-    if (mode === "custom-ringtone" || mode === "system") return {
+    if (mode === "custom-ringtone") return {
       sound: undefined,
       channelId: prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
     };
-    return { sound: "adhan.mp3", channelId: key === "fajr" ? "prayer-adhan-fajr-v2" : "prayer-adhan-v2" };
+    return {
+      sound: key === "fajr" ? "adhan_fajr.mp3" : "adhan.mp3",
+      channelId: key === "fajr" ? "prayer-adhan-fajr-v2" : "prayer-adhan-v2"
+    };
   }
 
   function prefsChannel(key, fallback) {
@@ -292,14 +287,11 @@
       const when = new Date(e.at.getTime() - lead * 60000);
       const dayKey = when.toISOString().slice(0,10).replace(/-/g,"");
       const id = Math.abs((e.key + dayKey + "home").split("").reduce((a,c)=>((a<<5)-a)+c.charCodeAt(0),0)) % 2000000000;
-      const allowed = ["adhan", "soft-ping", "happy-chime", "notification-bell", "cheerful-piano", "custom-ringtone", "system"];
-      const soundMode = allowed.includes(e.sound) ? e.sound : "adhan";
-      const tones = SE.sounds && SE.sounds.TONES || {};
-      const tone = tones[soundMode];
-      const channelId = soundMode === "adhan" ? "home-event-adhan-v2"
-        : (soundMode === "custom-ringtone" || soundMode === "system") ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
-        : (tone && tone.channel) || "home-event-adhan-v2";
-      const sound = soundMode === "adhan" ? "adhan.mp3" : (soundMode === "custom-ringtone" || soundMode === "system") ? undefined : (tone && tone.file);
+      const soundMode = e.sound === "custom-ringtone" || e.sound === "system" ? "custom-ringtone" : "adhan";
+      const channelId = soundMode === "custom-ringtone"
+        ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
+        : "home-event-adhan-v2";
+      const sound = soundMode === "adhan" ? "adhan.mp3" : undefined;
       return {id,title:e.label,body:(placeName||"موقعیت شما")+" · "+e.label+" · "+lead+" دقیقه قبل",schedule:{at:when,allowWhileIdle:true},extra:{type:e.key,homeEventAlarm:true,soundMode},channelId,sound,smallIcon:"ic_stat_icon",actionTypeId:"OPEN_APP"};
     });
     // Remove duplicate IDs from the generated set.

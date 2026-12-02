@@ -36,7 +36,8 @@
     return allPromise;
   }
   function parseRef(text){
-    var normalized=String(text).replace(/[۰-۹٠-٩]/g,function(d){return String(d.charCodeAt(0)>=1632&&d.charCodeAt(0)<=1641?d.charCodeAt(0)-1632:d.charCodeAt(0)-1776);});\n    var m=normalized.match(/(?:^|\\s)(\\d{1,3})\\s*[:：/٫،-]\\s*(\\d{1,3})(?:\\s|$)/);
+    var normalized=String(text).replace(/[۰-۹٠-٩]/g,function(d){return String(d.charCodeAt(0)>=1632&&d.charCodeAt(0)<=1641?d.charCodeAt(0)-1632:d.charCodeAt(0)-1776);});
+    var m=normalized.match(/(?:^|\s)(\d{1,3})\s*[:：/٫،-]\s*(\d{1,3})(?:\s|$)/);
     if(!m)return null;var s=Number(m[1]),a=Number(m[2]);return s>=1&&s<=114&&a>=1?{surah:s,ayah:a}:null;
   }
   function score(item,queryWords,phrase){

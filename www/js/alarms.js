@@ -345,15 +345,9 @@ async function scheduleCustomReminder(settings) {
       const time = String(settings.time || "09:00").split(":").map(Number);
       if (time.length !== 2 || !Number.isInteger(time[0]) || !Number.isInteger(time[1]) || time[0] < 0 || time[0] > 23 || time[1] < 0 || time[1] > 59) return { ok:false, reason:"invalid_time" };
       const title = String(settings.text || "یادآوری دلخواه").trim().slice(0,120) || "یادآوری دلخواه";
-      const allowedReminderSounds = ["adhan", "soft-ping", "happy-chime", "notification-bell", "cheerful-piano", "system", "custom-ringtone"];
-      const soundMode = allowedReminderSounds.includes(settings.sound) ? settings.sound : "system";
-      const tone = SE.sounds && SE.sounds.TONES ? SE.sounds.TONES[soundMode] : null;
-      const reminderChannel = soundMode === "adhan" ? "custom-reminder-adhan-v2"
-        : (soundMode === "system" || soundMode === "custom-ringtone") ? prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3")
-        : (tone && tone.channel) || "custom-reminder-ringtone-v2";
-      const reminderSound = soundMode === "adhan" ? "adhan.mp3"
-        : (soundMode === "system" || soundMode === "custom-ringtone") ? undefined
-        : (tone && tone.file);
+      const soundMode = settings.sound === "custom-ringtone" || settings.sound === "system" ? "custom-ringtone" : "adhan";
+      const reminderChannel = soundMode === "adhan" ? "custom-reminder-adhan-v2" : prefsChannel("customRingtoneChannelId", "prayer-ringtone-v3");
+      const reminderSound = soundMode === "adhan" ? "adhan.mp3" : undefined;
       const notifications = [];
       const base = new Date();
       for (let i=0;i<30;i++) {

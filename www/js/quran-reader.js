@@ -8,7 +8,7 @@
   var status = document.getElementById("quran-reader-status");
   var translationToggle = document.getElementById("quran-translation-visible");
   var surahs = [];
-  var requestId = 0;
+  var requestId = 0;\n  var allVersesPromise = null;
 
   function language() { return document.documentElement.lang === "en" ? "en" : "fa"; }
   function message(fa, en) { return language() === "en" ? en : fa; }
@@ -41,7 +41,7 @@
         '<div class="quran-arabic" lang="ar">' + escapeHtml(ayah.text) + '</div>' +
         '<div class="quran-translation" lang="fa"' + (showTranslation ? "" : " hidden") + '>' +
         escapeHtml(translatedText || message("ترجمه در دسترس نیست.", "Translation unavailable.")) + '</div>';
-      versesRoot.appendChild(article);
+      var similarButton = document.createElement("button");\n      similarButton.type = "button";\n      similarButton.className = "quran-similar-btn";\n      similarButton.textContent = message("آیات مشابه", "Similar verses");\n      similarButton.addEventListener("click", function () { findSimilar(ayah.text, ayah.number); });\n      article.appendChild(similarButton);\n      versesRoot.appendChild(article);
     });
   }
   async function loadSurah(number) {
@@ -65,7 +65,87 @@
       console.error("Quran reader:", error);
     }
   }
-  async function init() {
+
+  function normalizeArabic(text) {
+    return String(text || "").toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+      .replace(/[إأآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[ـ۞۩]/g, "").replace(/[^\u0600-\u06FF\s]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function tokens(text) {
+    var stop = new Set(["من","في","على","الى","عن","ما","لا","ان","إن","هو","هي","و","يا","قد","ثم","او","كل","كان","لم","لن","له","به","هذا","هذه"]);
+    return normalizeArabic(text).split(" ").filter(function (word) { return word.length > 1 && !stop.has(word); });
+  }
+  function loadAllVerses() {
+    if (!allVersesPromise) {
+      allVersesPromise = Promise.all([
+        getJson(api + "/quran/" + arabicEdition),
+        getJson(api + "/quran/" + translationEdition)
+      ]).then(function (sets) {
+        var ar = sets[0].surahs || [], fa = sets[1].surahs || [], out = [];
+        ar.forEach(function (surah, index) {
+          var translatedSurah = fa[index];
+          surah.ayahs.forEach(function (ayah, ayahIndex) {
+            out.push({ surahNumber:surah.number, surahName:surah.name, ayahNumber:ayah.numberInSurah,
+              arabic:ayah.text, translation:translatedSurah && translatedSurah.ayahs[ayahIndex] ? translatedSurah.ayahs[ayahIndex].text : "" });
+          });
+        });
+        return out;
+      }).catch(function (error) { allVersesPromise = null; throw error; });
+    }
+    return allVersesPromise;
+  }
+  function showResults(title, items, emptyText) {
+    var root = document.getElementById("quran-search-results");
+    if (!root) return;
+    root.hidden = false;
+    root.replaceChildren();
+    var heading = document.createElement("p");
+    heading.className = "hint";
+    heading.textContent = title;
+    root.appendChild(heading);
+    if (!items.length) {
+      var empty = document.createElement("p"); empty.className = "quran-loading"; empty.textContent = emptyText; root.appendChild(empty); return;
+    }
+    items.forEach(function (item) {
+      var card = document.createElement("div"); card.className = "quran-result";
+      card.innerHTML = '<div class="quran-result-ref">' + escapeHtml(item.surahName) + ' · ' + item.surahNumber + ':' + item.ayahNumber + '</div>' +
+        '<div class="quran-result-ar" lang="ar">' + escapeHtml(item.arabic) + '</div>' +
+        '<div class="quran-result-fa" lang="fa">' + escapeHtml(item.translation) + '</div>';
+      root.appendChild(card);
+    });
+  }
+  async function searchQuran() {
+    var input = document.getElementById("quran-search-input");
+    var query = input ? input.value.trim() : "";
+    if (!query) { setStatus(message("لطفاً کلمه یا عبارت موردنظر را بنویسید.", "Enter a word or phrase to search.")); return; }
+    var root = document.getElementById("quran-search-results");
+    if (root) { root.hidden = false; root.textContent = message("در حال جست‌وجو در کل قرآن…", "Searching the whole Quran…"); }
+    try {
+      var all = await loadAllVerses(), q = normalizeArabic(query);
+      var matches = all.filter(function (v) { return normalizeArabic(v.arabic).includes(q) || normalizeArabic(v.translation).includes(q); });
+      showResults(message("نتایج جست‌وجو (" + matches.length + " آیه)", "Search results (" + matches.length + " verses)"), matches.slice(0, 100),
+        message("نتیجه‌ای پیدا نشد.", "No results found."));
+      if (matches.length > 100) setStatus(message("۱۰۰ نتیجهٔ نخست نمایش داده شد؛ " + matches.length + " نتیجه پیدا شد.", "Showing first 100 of " + matches.length + " results."));
+    } catch (error) { setStatus(message("جست‌وجو انجام نشد؛ اتصال اینترنت را بررسی کنید.", "Search failed. Check your internet connection.")); console.error(error); }
+  }
+  async function findSimilar(sourceText, sourceNumber) {
+    var root = document.getElementById("quran-search-results");
+    if (root) { root.hidden = false; root.textContent = message("در حال بررسی آیات مشابه در کل قرآن…", "Finding similar verses across the Quran…"); }
+    try {
+      var all = await loadAllVerses(), sourceTokens = tokens(sourceText), sourceSet = new Set(sourceTokens);
+      if (sourceSet.size < 2) { setStatus(message("این آیه برای مقایسهٔ واژگانی کوتاه است.", "This verse is too short for lexical comparison.")); return; }
+      var scored = all.filter(function (v) { return !(v.surahNumber === Number(select.value) && v.ayahNumber === sourceNumber); }).map(function (v) {
+        var set = new Set(tokens(v.arabic)), common = 0;
+        sourceSet.forEach(function (word) { if (set.has(word)) common++; });
+        return { verse:v, score:common / (sourceSet.size + set.size - common), common:common };
+      }).filter(function (x) { return x.common >= 2; }).sort(function (a,b) { return b.score-a.score || b.common-a.common; }).slice(0,20);
+      showResults(message("آیات دارای واژگان و عبارت‌های نزدیک (نتیجهٔ الگوریتمی، نه تفسیر تخصصی)", "Verses with similar wording (algorithmic results, not scholarly exegesis)"),
+        scored.map(function (x) { return x.verse; }), message("آیهٔ مشابهی پیدا نشد.", "No similar wording found."));
+    } catch (error) { setStatus(message("بررسی آیات مشابه انجام نشد؛ اتصال اینترنت را بررسی کنید.", "Could not compare verses. Check your internet connection.")); console.error(error); }
+  }
+\n  async function init() {
     if (!select || !versesRoot) return;
     try {
       surahs = await getJson(api + "/surah");
@@ -76,7 +156,7 @@
         option.textContent = surah.number + " · " + surah.name + " — " + surah.englishName;
         select.appendChild(option);
       });
-      select.addEventListener("change", function () { loadSurah(Number(select.value)); });
+      select.addEventListener("change", function () { loadSurah(Number(select.value)); });\n      var searchButton = document.getElementById("quran-search-button");\n      var searchInput = document.getElementById("quran-search-input");\n      if (searchButton) searchButton.addEventListener("click", searchQuran);\n      if (searchInput) searchInput.addEventListener("keydown", function (event) { if (event.key === "Enter") searchQuran(); });\n      var similarMode = document.getElementById("quran-similar-mode");\n      if (similarMode) similarMode.addEventListener("click", function () { setStatus(message("برای هر آیه، دکمهٔ «آیات مشابه» را بزنید. شباهت بر اساس واژگان متن عربی محاسبه می‌شود.", "Use the Similar verses button below an ayah. Similarity is calculated from Arabic wording.")); });
       if (translationToggle) translationToggle.addEventListener("change", function () {
         versesRoot.querySelectorAll(".quran-translation").forEach(function (el) { el.hidden = !translationToggle.checked; });
       });

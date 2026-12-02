@@ -114,13 +114,20 @@
         getJson(api + "/quran/" + translationEdition)
       ]).then(function (sets) {
         var ar = sets[0].surahs || [], fa = sets[1].surahs || [], out = [];
+        if (ar.length !== 114 || fa.length !== 114) throw new Error("Complete offline Quran corpus is required");
         ar.forEach(function (surah, index) {
           var translatedSurah = fa[index];
+          if (!translatedSurah || translatedSurah.number !== surah.number ||
+              !Array.isArray(surah.ayahs) || !Array.isArray(translatedSurah.ayahs) ||
+              translatedSurah.ayahs.length !== surah.ayahs.length) {
+            throw new Error("Arabic and Moezzi translation are not aligned");
+          }
           surah.ayahs.forEach(function (ayah, ayahIndex) {
             out.push({ surahNumber:surah.number, surahName:surah.name, ayahNumber:ayah.numberInSurah,
-              arabic:ayah.text, translation:translatedSurah && translatedSurah.ayahs[ayahIndex] ? translatedSurah.ayahs[ayahIndex].text : "" });
+              arabic:ayah.text, translation:translatedSurah.ayahs[ayahIndex].text });
           });
         });
+        if (out.length !== 6236) throw new Error("Offline Quran corpus must contain 6,236 verses");
         return out;
       }).catch(function (error) { allVersesPromise = null; throw error; });
     }
@@ -230,7 +237,19 @@
       if (searchButton) searchButton.addEventListener("click", searchQuran);
       if (searchInput) searchInput.addEventListener("keydown", function (event) { if (event.key === "Enter") searchQuran(); });
       var similarMode = document.getElementById("quran-similar-mode");
-      if (similarMode) similarMode.addEventListener("click", function () { setStatus(message("برای هر آیه، دکمهٔ «آیات مشابه» را بزنید. شباهت بر اساس واژگان متن عربی محاسبه می‌شود.", "Use the Similar verses button below an ayah. Similarity is calculated from Arabic wording.")); });
+      if (similarMode) similarMode.addEventListener("click", function () {
+        var firstAyah = versesRoot.querySelector(".quran-verse");
+        var arabicText = firstAyah && firstAyah.querySelector(".quran-arabic");
+        if (!firstAyah || !arabicText || !select.value) {
+          setStatus(message("ابتدا یک سوره را بارگذاری کنید.", "Load a surah first."));
+          return;
+        }
+        findSimilar({
+          surahNumber: Number(select.value),
+          ayahNumber: Number(firstAyah.id.replace("quran-ayah-", "")),
+          arabic: arabicText.textContent
+        });
+      });
       if (translationToggle) translationToggle.addEventListener("change", function () {
         versesRoot.querySelectorAll(".quran-translation").forEach(function (el) { el.hidden = !translationToggle.checked; });
       });

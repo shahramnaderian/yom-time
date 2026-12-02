@@ -4,7 +4,7 @@
 
   const REMINDER_ID = 900029;
   const DEFAULTS = {
-    enabled: true,
+    enabled: false,
     day: 29,
     hour: 10,
     minute: 0,
@@ -252,7 +252,7 @@
   };
 
   function autoStart() {
-    try { if (getSettings().enabled) scheduleOnce({}); } catch (e) {}
+    try { if (getSettings().enabled) scheduleOnce({}); else disable(); } catch (e) {}
   }
   if (g.document) {
     if (document.readyState === "loading") {

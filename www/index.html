@@ -117,6 +117,18 @@
     </section>
 
 
+    <section id="view-quran" class="view" hidden>
+      <div class="settings-head"><h2>قرآن کریم</h2></div>
+      <div class="card quran-controls">
+        <label class="weekly-field" for="quran-surah-select">انتخاب سوره</label>
+        <select id="quran-surah-select" class="quran-select"><option value="">در حال دریافت فهرست سوره‌ها…</option></select>
+        <label class="alarm-row quran-translation-toggle"><span class="alarm-name">نمایش ترجمهٔ معزی</span><input id="quran-translation-visible" type="checkbox" checked><span class="switch"></span></label>
+        <p id="quran-reader-status" class="hint" role="status" aria-live="polite">برای دریافت متن قرآن، اتصال اینترنت لازم است.</p>
+        <p class="quran-attribution">متن عربی و ترجمهٔ فارسی: سرویس AlQuran Cloud · ترجمهٔ محمدکاظم معزی</p>
+      </div>
+      <div id="quran-verses" class="quran-verses" aria-live="polite"></div>
+    </section>
+
     <section id="view-worship" class="view" hidden>
       <div class="settings-head"><h2>پیگیری عبادت روزانه</h2></div>
       <div class="card worship-wallet-card"><div id="worship-wallet" aria-live="polite"></div></div>
@@ -257,7 +269,7 @@
   <nav class="tabbar">
     <a href="#/home" data-tab="home" class="active" aria-current="page"><span><span aria-hidden="true">🏠</span> خانه</span></a><a href="#/create" data-tab="create"><span>جدول ماهانه</span></a>
     <a href="#/archive" data-tab="archive"><span>بایگانی</span><b id="badge" hidden></b></a>
-    <a href="#/worship" data-tab="worship"><span>عبادت</span></a><a href="#/weekly" data-tab="weekly"><span>جلسات</span></a>
+    <a href="#/quran" data-tab="quran"><span>قرآن</span></a><a href="#/worship" data-tab="worship"><span>عبادت</span></a><a href="#/weekly" data-tab="weekly"><span>جلسات</span></a>
     <a href="#/settings" data-tab="settings"><span>تنظیمات</span></a>
   </nav>
 </div>
@@ -294,6 +306,7 @@
 <script src="js/sounds.js"></script>
 <script src="js/alarms.js"></script>
 <script src="js/quran-reminder.js"></script>
+<script src="js/quran-reader.js"></script>
 <script src="js/zakat-reminder.js"></script>
 <script src="js/sabt-reminder.js"></script>
 <script src="js/weekly-sessions.js"></script>

@@ -368,3 +368,8 @@ button.ghost { border-color:#176348;color:#176348; }
 .quran-result-ar { font-family:"Noto Naskh Arabic","Amiri",serif;font-size:1.2rem;line-height:2;direction:rtl; }
 .quran-result-fa { border-top:1px solid #edf0eb;padding-top:7px;margin-top:7px;line-height:1.9; }
 .quran-similar-btn { margin-top:10px;border:1px solid #cbdccc;border-radius:9px;padding:6px 10px;background:#f4f8f3;color:#176348;font:inherit;font-size:.8rem; }
+
+.quran-result-clickable { cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease; }
+.quran-result-clickable:hover,.quran-result-clickable:focus-visible { border-color:#176348;background:#f4f8f3; }
+.quran-result-clickable:active { transform:scale(.995); }
+.quran-verse-highlight { border-color:#b58a36!important;background:#fff8df!important;box-shadow:0 0 0 3px rgba(181,138,54,.2),0 8px 22px rgba(25,65,48,.09)!important; }

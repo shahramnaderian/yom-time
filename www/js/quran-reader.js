@@ -58,7 +58,7 @@
       similarButton.type = "button";
       similarButton.className = "quran-similar-btn";
       similarButton.textContent = message("آیات مشابه", "Similar verses");
-      similarButton.addEventListener("click", function () { findSimilar(ayah.text, ayah.number); });
+      similarButton.addEventListener("click", function () { findSimilar({ surahNumber:Number(select.value), ayahNumber:ayah.numberInSurah, arabic:ayah.text }); });
       article.appendChild(similarButton);
       versesRoot.appendChild(article);
     });
@@ -177,20 +177,40 @@
       if (matches.length > 100) setStatus(message("۱۰۰ نتیجهٔ نخست نمایش داده شد؛ " + matches.length + " نتیجه پیدا شد.", "Showing first 100 of " + matches.length + " results."));
     } catch (error) { setStatus(message("جست‌وجو انجام نشد؛ اتصال اینترنت را بررسی کنید.", "Search failed. Check your internet connection.")); console.error(error); }
   }
-  async function findSimilar(sourceText, sourceNumber) {
+  async function findSimilar(source) {
     var root = document.getElementById("quran-search-results");
-    if (root) { root.hidden = false; root.textContent = message("در حال بررسی آیات مشابه در کل قرآن…", "Finding similar verses across the Quran…"); }
+    var currentSurah = Number(source && source.surahNumber);
+    var currentAyah = Number(source && source.ayahNumber);
+    if (root) { root.hidden = false; root.textContent = message("در حال جست‌وجوی آیات مشابه در متن کامل قرآن…", "Searching the full Quran for similar verses…"); }
+    setStatus(message("در حال مقایسهٔ واژگان آیه با ۶۲۳۶ آیهٔ قرآن…", "Comparing this verse with all 6,236 Quran verses…"));
     try {
-      var all = await loadAllVerses(), sourceTokens = tokens(sourceText), sourceSet = new Set(sourceTokens);
-      if (sourceSet.size < 2) { setStatus(message("این آیه برای مقایسهٔ واژگانی کوتاه است.", "This verse is too short for lexical comparison.")); return; }
-      var scored = all.filter(function (v) { return !(v.surahNumber === Number(select.value) && v.ayahNumber === sourceNumber); }).map(function (v) {
+      var all = await loadAllVerses();
+      var sourceSet = new Set(tokens(source && source.arabic));
+      if (sourceSet.size < 2) {
+        showResults(message("آیات مشابه", "Similar verses"), [], message("واژگان کافی برای مقایسهٔ این آیه وجود ندارد.", "This verse does not contain enough distinct words to compare."));
+        setStatus(message("برای این آیه واژگان کافی جهت مقایسه پیدا نشد.", "Not enough distinct words were found to compare this verse."));
+        return;
+      }
+      var scored = all.filter(function (v) {
+        return !(v.surahNumber === currentSurah && v.ayahNumber === currentAyah);
+      }).map(function (v) {
         var set = new Set(tokens(v.arabic)), common = 0;
         sourceSet.forEach(function (word) { if (set.has(word)) common++; });
-        return { verse:v, score:common / (sourceSet.size + set.size - common), common:common };
-      }).filter(function (x) { return x.common >= 2; }).sort(function (a,b) { return b.score-a.score || b.common-a.common; }).slice(0,20);
-      showResults(message("آیات دارای واژگان و عبارت‌های نزدیک (نتیجهٔ الگوریتمی، نه تفسیر تخصصی)", "Verses with similar wording (algorithmic results, not scholarly exegesis)"),
-        scored.map(function (x) { return x.verse; }), message("آیهٔ مشابهی پیدا نشد.", "No similar wording found."));
-    } catch (error) { setStatus(message("بررسی آیات مشابه انجام نشد؛ اتصال اینترنت را بررسی کنید.", "Could not compare verses. Check your internet connection.")); console.error(error); }
+        var union = sourceSet.size + set.size - common;
+        return { verse:v, score:union ? common / union : 0, common:common };
+      }).filter(function (x) { return x.common >= 2; })
+        .sort(function (a,b) { return b.score-a.score || b.common-a.common; })
+        .slice(0,20);
+      showResults(message("آیات مشابه از نظر واژگان (" + scored.length + " نتیجه)", "Lexically similar verses (" + scored.length + " results)"),
+        scored.map(function (x) { return x.verse; }),
+        message("آیهٔ دیگری با دست‌کم دو واژهٔ مشترک پیدا نشد.", "No other verse with at least two shared words was found."));
+      setStatus(message(scored.length + " آیهٔ مشابه بر اساس واژگان متن عربی پیدا شد.", scored.length + " lexically similar verses found."));
+    } catch (error) {
+      showResults(message("جست‌وجوی آیات مشابه انجام نشد", "Similar-verse search failed"), [],
+        message("متن کامل قرآن در دسترس نیست. برنامه را یک‌بار ببندید و باز کنید؛ اگر مشکل ادامه داشت، نسخهٔ جدید را نصب کنید.", "The full Quran text is unavailable. Restart the app; if the problem continues, install the updated version."));
+      setStatus(message("جست‌وجوی آیات مشابه ناموفق بود؛ جزئیات خطا ثبت شد.", "Similar-verse search failed; error details were logged."));
+      console.error("Quran similar-verse search:", error);
+    }
   }
 
   async function init() {

@@ -119,6 +119,18 @@
 
     <section id="view-quran" class="view" hidden>
       <div class="settings-head"><h2>قرآن کریم</h2></div>
+      <div class="card quran-assistant-card">
+        <div class="quran-assistant-heading"><span class="quran-assistant-icon" aria-hidden="true">۞</span><div><h3>دستیار قرآنی یوم‌تایم</h3><p>پرسش قرآنی، جست‌وجوی واژه و یافتن آیات مشابه</p></div></div>
+        <p class="quran-assistant-note">پاسخ‌ها بر پایهٔ متن عربی قرآن و ترجمهٔ معزی و تطبیق واژگان ارائه می‌شوند. شباهت واژگانی به‌معنای تفسیر قطعی یا تشخیص تخصصی متشابهات نیست.</p>
+        <div class="quran-assistant-shortcuts">
+          <button type="button" class="ghost" id="quran-assistant-word">جست‌وجوی واژه</button>
+          <button type="button" class="ghost" id="quran-assistant-mathani">متشابهات و مثانی</button>
+        </div>
+        <label class="weekly-field" for="quran-assistant-input">سؤال یا عبارت قرآنی خود را بنویسید</label>
+        <div class="quran-assistant-input-row"><textarea id="quran-assistant-input" rows="2" maxlength="500" placeholder="مثلاً: آیات مربوط به صبر کدام‌اند؟ یا آیات مشابه 2:2 را پیدا کن"></textarea><button type="button" id="quran-assistant-send" class="primary">بررسی</button></div>
+        <p id="quran-assistant-status" class="hint" role="status" aria-live="polite">این دستیار فقط دربارهٔ متن و آیات قرآن کمک می‌کند.</p>
+        <div id="quran-assistant-answer" class="quran-assistant-answer" hidden></div>
+      </div>
       <div class="card quran-controls">
         <div class="quran-search">
           <label class="weekly-field" for="quran-search-input">جست‌وجو در متن قرآن و ترجمه</label>
@@ -314,6 +326,7 @@
 <script src="js/alarms.js"></script>
 <script src="js/quran-reminder.js"></script>
 <script src="js/quran-reader.js"></script>
+<script src="js/quran-assistant.js"></script>
 <script src="js/zakat-reminder.js"></script>
 <script src="js/sabt-reminder.js"></script>
 <script src="js/weekly-sessions.js"></script>

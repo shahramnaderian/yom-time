@@ -12,36 +12,29 @@ global.SE = {
 };
 const sounds = require("../www/js/sounds.js");
 
-test("only the three requested alarm sound options are selectable", () => {
-  assert.deepEqual(sounds.SOUND_OPTIONS.map(option => option.id), [
-    "adhan", "happy-chime", "notification-bell", "cheerful-piano", "system"
-  ]);
-  assert.equal(sounds.TONES["cheerful-piano"].file, "alarm_cheerful_piano.wav");
-  assert.equal(sounds.TONES["cheerful-piano"].channel, "prayer-cheerful-piano-v5");
-  assert.equal(sounds.TONES["cheerful-piano"].notes.length, 10);
-  assert.equal(sounds.TONES["happy-chime"].file, "alarm_chime.wav");
-  assert.equal(sounds.TONES["notification-bell"].file, "alarm_notification_bell.wav");
+test("only Adhan and a phone-call ringtone can be selected", () => {
+  assert.deepEqual(sounds.SOUND_OPTIONS.map(option => option.id), ["adhan", "custom-ringtone"]);
+  assert.equal(sounds.setSoundPref("custom-ringtone"), true);
+  assert.equal(sounds.getSoundPref(), "custom-ringtone");
+  assert.equal(sounds.setSoundPref("notification-bell"), false);
 });
 
-test("selected cheerful piano maps to its bundled Android notification sound and refreshed channel", () => {
-  assert.equal(sounds.setSoundPref("cheerful-piano"), true);
-  assert.equal(sounds.soundForNotification("dhuhr"), "alarm_cheerful_piano.wav");
-  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-cheerful-piano-v5");
-});
-
-test("phone ringtone uses the native ringtone channel instead of notification default", () => {
+test("phone ringtone uses the native phone-ringtone channel without an SMS sound", () => {
   values.customRingtoneChannelId = "prayer-user-sound-test";
-  sounds.setSoundPref("system");
+  sounds.setSoundPref("custom-ringtone");
   assert.equal(sounds.soundForNotification("dhuhr"), undefined);
   assert.equal(sounds.channelForNotification("dhuhr"), "prayer-user-sound-test");
 });
 
-test("adhan and legacy silent preferences retain expected behavior", () => {
+test("Adhan is used for both Fajr and other prayers", () => {
   sounds.setSoundPref("adhan");
   assert.equal(sounds.soundForNotification("fajr"), "adhan_fajr.mp3");
   assert.equal(sounds.soundForNotification("dhuhr"), "adhan.mp3");
-  values.alarmSound = "silent";
-  assert.equal(sounds.soundForNotification("dhuhr"), null);
-  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-silent");
+  assert.equal(sounds.channelForNotification("dhuhr"), "prayer-adhan-v2");
   assert.equal(sounds.setSoundPref("unknown-tone"), false);
+});
+
+test("legacy system ringtone preference migrates to phone ringtone", () => {
+  values.alarmSound = "system";
+  assert.equal(sounds.getSoundPref(), "custom-ringtone");
 });

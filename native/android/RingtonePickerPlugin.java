@@ -25,8 +25,9 @@ public class RingtonePickerPlugin extends Plugin {
     private static final String KEY_CHANNEL = "notification_channel";
 
     @PluginMethod
-    public void pickNotificationRingtone(PluginCall call) {
+    public void pickPhoneRingtone(PluginCall call) {
         Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
+        // Only show the device call ringtones, never notification or SMS sounds.
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE);
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose phone ringtone");
         intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
@@ -83,7 +84,7 @@ public class RingtonePickerPlugin extends Plugin {
     }
 
     private String createSoundChannel(Uri uri, String title) {
-        String key = uri == null ? "default-notification" : uri.toString();
+        String key = uri == null ? "default-phone-ringtone" : uri.toString();
         String suffix = Integer.toHexString(key.hashCode());
         String channelId = "prayer-user-sound-" + suffix;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

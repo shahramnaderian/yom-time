@@ -403,6 +403,21 @@ async function scheduleCustomReminder(settings) {
     }
   }
 
+  // Returning from Android's exact-alarm settings triggers a fresh schedule attempt.
+  // This is required because granting the special access does not replay the failed call.
+  if (typeof document !== "undefined" && !document.__yomExactAlarmResumeBound) {
+    document.__yomExactAlarmResumeBound = true;
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && typeof SE.homeAlarmScheduler === "function") {
+        Promise.resolve().then(function () { return SE.homeAlarmScheduler(); })
+          .then(function (result) {
+            if (result && result.ok === false) console.warn("[YomTime] Alarm permission/schedule status:", result);
+          })
+          .catch(function (error) { console.error("[YomTime] Alarm reschedule after settings failed", error); });
+      }
+    });
+  }
+
   SE.alarms = {
     ALARM_TYPES, DEFAULT_ENABLED,
     getEnabled, setEnabled, toggle,

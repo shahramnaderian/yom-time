@@ -34,6 +34,7 @@
     arabic.ayahs.forEach(function (ayah) {
       var article = document.createElement("article");
       article.className = "quran-verse";
+      article.id = "quran-ayah-" + ayah.numberInSurah;
       var translatedText = translated.get(ayah.numberInSurah);
       article.innerHTML =
         '<div class="quran-verse-head"><span class="quran-verse-number">' + ayah.numberInSurah + '</span><span>' +
@@ -109,12 +110,29 @@
       var empty = document.createElement("p"); empty.className = "quran-loading"; empty.textContent = emptyText; root.appendChild(empty); return;
     }
     items.forEach(function (item) {
-      var card = document.createElement("div"); card.className = "quran-result";
+      var card = document.createElement("div"); card.className = "quran-result quran-result-clickable";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", message("رفتن به آیه " + item.surahNumber + ":" + item.ayahNumber, "Go to verse " + item.surahNumber + ":" + item.ayahNumber));
+      card.addEventListener("click", function () { navigateToVerse(item); });
+      card.addEventListener("keydown", function (event) { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigateToVerse(item); } });
       card.innerHTML = '<div class="quran-result-ref">' + escapeHtml(item.surahName) + ' · ' + item.surahNumber + ':' + item.ayahNumber + '</div>' +
         '<div class="quran-result-ar" lang="ar">' + escapeHtml(item.arabic) + '</div>' +
         '<div class="quran-result-fa" lang="fa">' + escapeHtml(item.translation) + '</div>';
       root.appendChild(card);
     });
+  }
+  async function navigateToVerse(item) {
+    if (!select || !item) return;
+    select.value = String(item.surahNumber);
+    await loadSurah(Number(item.surahNumber));
+    var target = document.getElementById("quran-ayah-" + item.ayahNumber);
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.classList.remove("quran-verse-highlight");
+    void target.offsetWidth;
+    target.classList.add("quran-verse-highlight");
+    setStatus(message("آیهٔ " + item.surahNumber + ":" + item.ayahNumber + " نمایش داده شد.", "Opened verse " + item.surahNumber + ":" + item.ayahNumber + "."));
   }
   async function searchQuran() {
     var input = document.getElementById("quran-search-input");

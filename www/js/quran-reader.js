@@ -8,7 +8,8 @@
   var status = document.getElementById("quran-reader-status");
   var translationToggle = document.getElementById("quran-translation-visible");
   var surahs = [];
-  var requestId = 0;\n  var allVersesPromise = null;
+  var requestId = 0;
+  var allVersesPromise = null;
 
   function language() { return document.documentElement.lang === "en" ? "en" : "fa"; }
   function message(fa, en) { return language() === "en" ? en : fa; }
@@ -42,7 +43,13 @@
         '<div class="quran-arabic" lang="ar">' + escapeHtml(ayah.text) + '</div>' +
         '<div class="quran-translation" lang="fa"' + (showTranslation ? "" : " hidden") + '>' +
         escapeHtml(translatedText || message("ترجمه در دسترس نیست.", "Translation unavailable.")) + '</div>';
-      var similarButton = document.createElement("button");\n      similarButton.type = "button";\n      similarButton.className = "quran-similar-btn";\n      similarButton.textContent = message("آیات مشابه", "Similar verses");\n      similarButton.addEventListener("click", function () { findSimilar(ayah.text, ayah.number); });\n      article.appendChild(similarButton);\n      versesRoot.appendChild(article);
+      var similarButton = document.createElement("button");
+      similarButton.type = "button";
+      similarButton.className = "quran-similar-btn";
+      similarButton.textContent = message("آیات مشابه", "Similar verses");
+      similarButton.addEventListener("click", function () { findSimilar(ayah.text, ayah.number); });
+      article.appendChild(similarButton);
+      versesRoot.appendChild(article);
     });
   }
   async function loadSurah(number) {
@@ -163,7 +170,8 @@
         scored.map(function (x) { return x.verse; }), message("آیهٔ مشابهی پیدا نشد.", "No similar wording found."));
     } catch (error) { setStatus(message("بررسی آیات مشابه انجام نشد؛ اتصال اینترنت را بررسی کنید.", "Could not compare verses. Check your internet connection.")); console.error(error); }
   }
-\n  async function init() {
+
+  async function init() {
     if (!select || !versesRoot) return;
     try {
       surahs = await getJson(api + "/surah");
@@ -174,7 +182,13 @@
         option.textContent = surah.number + " · " + surah.name + " — " + surah.englishName;
         select.appendChild(option);
       });
-      select.addEventListener("change", function () { loadSurah(Number(select.value)); });\n      var searchButton = document.getElementById("quran-search-button");\n      var searchInput = document.getElementById("quran-search-input");\n      if (searchButton) searchButton.addEventListener("click", searchQuran);\n      if (searchInput) searchInput.addEventListener("keydown", function (event) { if (event.key === "Enter") searchQuran(); });\n      var similarMode = document.getElementById("quran-similar-mode");\n      if (similarMode) similarMode.addEventListener("click", function () { setStatus(message("برای هر آیه، دکمهٔ «آیات مشابه» را بزنید. شباهت بر اساس واژگان متن عربی محاسبه می‌شود.", "Use the Similar verses button below an ayah. Similarity is calculated from Arabic wording.")); });
+      select.addEventListener("change", function () { loadSurah(Number(select.value)); });
+      var searchButton = document.getElementById("quran-search-button");
+      var searchInput = document.getElementById("quran-search-input");
+      if (searchButton) searchButton.addEventListener("click", searchQuran);
+      if (searchInput) searchInput.addEventListener("keydown", function (event) { if (event.key === "Enter") searchQuran(); });
+      var similarMode = document.getElementById("quran-similar-mode");
+      if (similarMode) similarMode.addEventListener("click", function () { setStatus(message("برای هر آیه، دکمهٔ «آیات مشابه» را بزنید. شباهت بر اساس واژگان متن عربی محاسبه می‌شود.", "Use the Similar verses button below an ayah. Similarity is calculated from Arabic wording.")); });
       if (translationToggle) translationToggle.addEventListener("change", function () {
         versesRoot.querySelectorAll(".quran-translation").forEach(function (el) { el.hidden = !translationToggle.checked; });
       });
@@ -184,6 +198,7 @@
       console.error("Quran surah list:", error);
     }
   }
+  window.SE_QuranReader = { navigateToVerse: navigateToVerse, loadAllVerses: loadAllVerses };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();

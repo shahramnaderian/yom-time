@@ -166,6 +166,9 @@
           <label class="weekly-field">مکان یا لینک جلسه (اختیاری)
             <input id="weekly-location" type="text" maxlength="120" placeholder="مثلاً دفتر یا لینک آنلاین">
           </label>
+          <label class="weekly-field">صدای یادآوری
+            <select id="weekly-sound"><option value="adhan">اذان</option><option value="custom-ringtone">انتخاب زنگ از گوشی…</option></select>
+          </label>
           <label class="weekly-field">زمان یادآوری
             <select id="weekly-reminder">
               <option value="0">در زمان شروع</option><option value="5">۵ دقیقه قبل</option>
@@ -202,7 +205,7 @@
           <input id="custom-reminder-text" type="text" maxlength="120" value="زمان انجام کار دلخواه شماست" placeholder="مثلاً مصرف دارو یا تماس با خانواده">
         </label>
         <label class="weekly-field">صدای یادآوری
-          <select id="custom-reminder-sound"><option value="system">زنگ گوشی</option><option value="adhan">اذان</option><option value="happy-chime">زنگ شاد</option><option value="notification-bell">زنگ اعلان</option><option value="cheerful-piano">پیانوی شاد</option></select>
+          <select id="custom-reminder-sound"><option value="adhan">اذان</option><option value="custom-ringtone">انتخاب زنگ از گوشی…</option></select>
         </label>
         <button type="button" id="custom-reminder-save" class="primary">ذخیره یادآوری</button>
         <button type="button" id="custom-reminder-test" class="sound-preview-btn">آزمایش یادآوری</button>

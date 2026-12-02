@@ -114,6 +114,8 @@
           id: notificationId(item.key), title: msg.title,
           body: msg.body + " · " + String(item.hour).padStart(2, "0") + ":" + String(item.minute).padStart(2, "0"),
           schedule: { at: new Date(item.at) },
+          sound: SE.sounds && SE.sounds.soundForNotification ? SE.sounds.soundForNotification("sabt_reminder") : "adhan.mp3",
+          channelId: SE.sounds && SE.sounds.channelForNotification ? SE.sounds.channelForNotification("sabt_reminder") : "prayer-adhan-v2",
           extra: { type: "sabt_reminder", date: item.key, dayStart: String(item.hour).padStart(2, "0") + ":" + String(item.minute).padStart(2, "0") },
           smallIcon: "ic_stat_icon", actionTypeId: "OPEN_APP"
         }));

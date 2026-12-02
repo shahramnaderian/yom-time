@@ -2,7 +2,7 @@
   "use strict";
   const SE = g.SE = g.SE || {};
   const REMINDER_ID = 900031;
-  const DEFAULTS = { enabled: true, upcoming: [], version: 3 };
+  const DEFAULTS = { enabled: false, upcoming: [], version: 3 };
   function getSettings() {
     const saved = SE.store && SE.store.prefs ? SE.store.prefs.get("sabtReminder", DEFAULTS) : DEFAULTS;
     const cfg = Object.assign({}, DEFAULTS, saved || {});
@@ -161,7 +161,7 @@
     return { ok: false };
   }
   SE.sabtReminder = { REMINDER_ID, DEFAULTS, getSettings, setSettings, localDateTimeToTimestamp, buildSaturdayEntries, scheduleFromMonth, schedule, enable, disable, testNow, message };
-  function autoStart() { try { if (getSettings().enabled) schedule({}); } catch (e) {} }
+  function autoStart() { try { if (getSettings().enabled) schedule({}); else disable(); } catch (e) {} }
   if (g.document) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(autoStart, 1100));
     else setTimeout(autoStart, 1100);

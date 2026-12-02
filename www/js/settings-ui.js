@@ -107,7 +107,11 @@
     const eventPrefs = prefs ? (prefs.get("homeEventAlarms", {}) || {}) : {};
     let migratedSoundPrefs = false;
     Object.keys(eventPrefs).forEach((key) => {
-      if (["system", "morning-bells", "soft-marimba"].includes(eventPrefs[key] && eventPrefs[key].sound)) {
+      const oldSound = eventPrefs[key] && eventPrefs[key].sound;
+      if (oldSound === "system") {
+        eventPrefs[key] = Object.assign({}, eventPrefs[key], { sound: "custom-ringtone" });
+        migratedSoundPrefs = true;
+      } else if (oldSound && !["adhan", "custom-ringtone"].includes(oldSound)) {
         eventPrefs[key] = Object.assign({}, eventPrefs[key], { sound: "adhan" });
         migratedSoundPrefs = true;
       }
@@ -116,10 +120,7 @@
     const numberFormat = new Intl.NumberFormat(isFa ? "fa-IR" : "en-US", {useGrouping:false});
     const soundOptions = [
       ["adhan", isFa ? "اذان" : "Adhan"],
-      ["happy-chime", isFa ? "زنگ شاد" : "Happy chime"],
-      ["notification-bell", isFa ? "زنگ اعلان" : "Notification bell"],
-      ["cheerful-piano", isFa ? "پیانوی شاد" : "Cheerful piano"],
-      ["custom-ringtone", isFa ? "انتخاب از زنگ‌های گوشی…" : "Choose from phone…"]
+      ["custom-ringtone", isFa ? "انتخاب زنگ از گوشی…" : "Choose phone ringtone…"]
     ];
 
     box.innerHTML = types.map((ty) => {
@@ -131,7 +132,7 @@
       const cfg = eventPrefs[ty.key] || {};
       const lead = Number(cfg.minutes);
       const minutes = Number.isFinite(lead) && lead >= 1 && lead <= 60 ? Math.round(lead) : 5;
-      const allowedSounds = ["adhan", "happy-chime", "notification-bell", "cheerful-piano", "custom-ringtone"];
+      const allowedSounds = ["adhan", "custom-ringtone"];
       const selectedSound = allowedSounds.includes(cfg.sound) ? cfg.sound : "adhan";
       const options = soundOptions.map(([id,label]) =>
         '<option value="' + id + '" ' + (selectedSound === id ? "selected" : "") + '>' + label + '</option>'

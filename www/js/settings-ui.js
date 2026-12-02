@@ -263,13 +263,13 @@
     if (!["adhan", "custom-ringtone"].includes(cfg.sound)) cfg.sound = "adhan";
     if (prefs && prefs.get("customDailyReminder", {}).sound !== cfg.sound) prefs.set("customDailyReminder", cfg);
     const enabled=document.getElementById("custom-reminder-enabled"),time=document.getElementById("custom-reminder-time"),text=document.getElementById("custom-reminder-text"),sound=document.getElementById("custom-reminder-sound");
-    if(enabled)enabled.checked=!!cfg.enabled;if(time)time.value=cfg.time||"09:00";if(text)text.value=cfg.text||"";if(sound)sound.value=cfg.sound;
+    if(enabled){enabled.setAttribute("aria-checked",cfg.enabled?"true":"false");enabled.classList.toggle("is-on",!!cfg.enabled);}if(time)time.value=cfg.time||"09:00";if(text)text.value=cfg.text||"";if(sound)sound.value=cfg.sound;
   }
 
   function bindCustomReminder() {
-    const save=document.getElementById("custom-reminder-save"),test=document.getElementById("custom-reminder-test");
+    const save=document.getElementById("custom-reminder-save"),test=document.getElementById("custom-reminder-test"),enabled=document.getElementById("custom-reminder-enabled");
     const sound=document.getElementById("custom-reminder-sound");
-    const read=()=>({enabled:!!document.getElementById("custom-reminder-enabled").checked,time:document.getElementById("custom-reminder-time").value,text:document.getElementById("custom-reminder-text").value.trim(),sound:document.getElementById("custom-reminder-sound").value});
+    const read=()=>({enabled:!!(enabled&&enabled.getAttribute("aria-checked")==="true"),time:document.getElementById("custom-reminder-time").value,text:document.getElementById("custom-reminder-text").value.trim(),sound:document.getElementById("custom-reminder-sound").value});
     const status=document.getElementById("custom-reminder-status");
     if(sound&&!sound.dataset.bound){
       sound.dataset.bound="1";
@@ -293,17 +293,26 @@
         }finally{sound.disabled=false;}
       });
     }
-    if(save&&!save.dataset.bound){save.dataset.bound="1";save.addEventListener("click",async()=>{
-      const cfg=read();if(!cfg.time||!cfg.text){if(status)status.textContent="ساعت و متن یادآوری را وارد کنید.";return;}
+    const saveCustomReminder=async(cfg)=>{
+      if(!cfg.time||!cfg.text){if(status)status.textContent="ساعت و متن یادآوری را وارد کنید.";return false;}
       if(cfg.sound==="custom-ringtone"&&!(SE.store&&SE.store.prefs&&SE.store.prefs.get("customRingtoneChannelId",null))){
         if(status)status.textContent="ابتدا زنگ گوشی را انتخاب کنید.";
-        return;
+        return false;
       }
       if(SE.store&&SE.store.prefs)SE.store.prefs.set("customDailyReminder",cfg);
       const r=await SE.alarms.scheduleCustomReminder(cfg);
       if(status)status.textContent=r.ok?(cfg.enabled?"یادآوری روزانه ذخیره شد و برای ۳۰ روز آینده زمان‌بندی شد.":"یادآوری خاموش شد."):(r.reason==="native_required"?"برای زمان‌بندی پایدار، از نسخه نصب‌شده اندروید استفاده کنید.":r.reason==="denied"?"اجازه اعلان را در تنظیمات گوشی فعال کنید.":"زمان‌بندی یادآوری انجام نشد.");
       toast(r.ok?"تنظیم یادآوری ذخیره شد":"تنظیم ذخیره شد؛ زمان‌بندی اعلان نیاز به بررسی دارد");
+      return true;
+    };
+    if(enabled&&!enabled.dataset.bound){enabled.dataset.bound="1";enabled.addEventListener("click",async()=>{
+      const next=enabled.getAttribute("aria-checked")!=="true";
+      enabled.setAttribute("aria-checked",next?"true":"false");
+      enabled.classList.toggle("is-on",next);
+      const ok=await saveCustomReminder(read());
+      if(!ok){enabled.setAttribute("aria-checked",next?"false":"true");enabled.classList.toggle("is-on",!next);}
     });}
+    if(save&&!save.dataset.bound){save.dataset.bound="1";save.addEventListener("click",async()=>{await saveCustomReminder(read());});}
     if(test&&!test.dataset.bound){test.dataset.bound="1";test.addEventListener("click",async()=>{
       const cfg=read();if(!cfg.text){if(status)status.textContent="متن یادآوری را وارد کنید.";return;}
       const permission=SE.notify&&SE.notify.ensurePermission?await SE.notify.ensurePermission():"denied";

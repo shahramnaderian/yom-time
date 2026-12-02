@@ -10,6 +10,9 @@
   var surahs = [];
   var requestId = 0;
   var allVersesPromise = null;
+  function offlineDb(){return new Promise(function(resolve,reject){if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return;}var req=indexedDB.open("yomtime-quran-cache",1);req.onupgradeneeded=function(){req.result.createObjectStore("responses");};req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});}
+  async function cachedResponse(url){try{var db=await offlineDb();return await new Promise(function(resolve,reject){var tx=db.transaction("responses","readonly"),r=tx.objectStore("responses").get(url);r.onsuccess=function(){resolve(r.result||null);};r.onerror=function(){reject(r.error);};});}catch(_){return null;}}
+  async function saveResponse(url,payload){try{var db=await offlineDb();await new Promise(function(resolve,reject){var tx=db.transaction("responses","readwrite");tx.objectStore("responses").put(payload,url);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};});}catch(e){console.warn("Quran cache:",e);}}
 
   function language() { return document.documentElement.lang === "en" ? "en" : "fa"; }
   function message(fa, en) { return language() === "en" ? en : fa; }
@@ -20,11 +23,18 @@
     });
   }
   async function getJson(url) {
-    var response = await fetch(url, { headers: { Accept: "application/json" } });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    var payload = await response.json();
-    if (payload.code !== 200 || !payload.data) throw new Error("Invalid Quran response");
-    return payload.data;
+    try {
+      var response = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      var payload = await response.json();
+      if (payload.code !== 200 || !payload.data) throw new Error("Invalid Quran response");
+      saveResponse(url, payload);
+      return payload.data;
+    } catch (networkError) {
+      var cached = await cachedResponse(url);
+      if (cached && cached.code === 200 && cached.data) return cached.data;
+      throw networkError;
+    }
   }
   function renderVerses(arabic, translation) {
     var showTranslation = !translationToggle || translationToggle.checked;

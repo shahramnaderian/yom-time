@@ -339,3 +339,18 @@ button.ghost { border-color:#176348;color:#176348; }
   .home-date-card,.home-next-card,.home-times-card { border-radius:19px; }
   .tabbar a { font-size:.69rem; }
 }
+
+
+/* Quran reader */
+.quran-controls { margin-bottom:14px; }
+.quran-select { width:100%;padding:12px;border:1px solid #dce8dd;border-radius:12px;background:#fffefa;color:#18372e;font:inherit; }
+.quran-translation-toggle { margin-top:14px; }
+.quran-attribution { color:#718078;font-size:.75rem;margin:10px 0 0; }
+.quran-verses { display:grid;gap:12px; }
+.quran-verse { background:#fffefa;border:1px solid #e1e9e1;border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(25,65,48,.045); }
+.quran-verse-head { display:flex;align-items:center;justify-content:space-between;color:#718078;font-size:.8rem;margin-bottom:12px; }
+.quran-verse-number { display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:50%;background:#e7f0e8;color:#176348;font-weight:700; }
+.quran-arabic { font-family:"Noto Naskh Arabic","Amiri",serif;font-size:1.55rem;line-height:2.2;text-align:justify;color:#18372e;direction:rtl; }
+.quran-translation { border-top:1px solid #edf0eb;margin-top:12px;padding-top:10px;font-size:1rem;line-height:2;color:#43594e; }
+.quran-translation[hidden] { display:none!important; }
+.quran-loading { text-align:center;color:#718078;padding:24px; }

@@ -28,7 +28,7 @@
       if (!response.ok) throw new Error("HTTP " + response.status);
       var payload = await response.json();
       if (payload.code !== 200 || !payload.data) throw new Error("Invalid Quran response");
-      saveResponse(url, payload);
+      await saveResponse(url, payload);
       return payload.data;
     } catch (networkError) {
       var cached = await cachedResponse(url);

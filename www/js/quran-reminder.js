@@ -66,6 +66,8 @@
             title: msg.title,
             body: msg.body,
             schedule: { at: when, repeats: true },
+            sound: SE.sounds && SE.sounds.soundForNotification ? SE.sounds.soundForNotification("quran_reminder") : "adhan.mp3",
+            channelId: SE.sounds && SE.sounds.channelForNotification ? SE.sounds.channelForNotification("quran_reminder") : "prayer-adhan-v2",
             extra: { type: "quran_reminder", pages },
             smallIcon: "ic_stat_icon",
             actionTypeId: "OPEN_APP"

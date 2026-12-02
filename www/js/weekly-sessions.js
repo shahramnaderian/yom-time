@@ -65,7 +65,7 @@
     }
     const now = new Date();
     const notifications = [];
-    load().filter(item => item.enabled !== false).forEach(item => {
+    load().filter(item => item.enabled === true).forEach(item => {
       for (let offset = 0; offset < 56; offset++) {
         const meeting = new Date(now.getTime());
         meeting.setHours(0, 0, 0, 0);
@@ -116,7 +116,7 @@
           '<span>' + escapeHTML(days()[item.day]) + ' · ' + escapeHTML(item.time) + '</span>' +
           (item.location ? '<small>' + escapeHTML(item.location) + '</small>' : '') +
           '<small>' + (lead ? 'یادآوری ' + lead + ' دقیقه قبل' : 'یادآوری در زمان شروع') + '</small>' +
-          '<small>' + (item.enabled === false ? 'یادآوری غیرفعال' : 'یادآوری فعال') + '</small></div>' +
+          '<small>' + (item.enabled === true ? 'یادآوری فعال' : 'یادآوری غیرفعال') + '</small></div>' +
           '<div class="weekly-session-actions"><button type="button" data-edit="' + escapeHTML(item.id) + '">ویرایش</button>' +
           '<button type="button" data-delete="' + escapeHTML(item.id) + '">حذف</button></div></article>';
       }).join("");
@@ -136,7 +136,6 @@
         try { const result = await nativePlugin.pickNotificationRingtone(); if (!result || !result.channelId) return; SE.store.prefs.set("customRingtoneChannelId", result.channelId); }
         catch (e) { say("انتخاب زنگ گوشی انجام نشد."); return; }
       }
-      const previous = items.find(x => x.id === id);
       const record = { id, title: name, day: Number(day.value), time: time.value, reminder: Number(reminder.value), sound: sound.value === "custom-ringtone" ? "custom-ringtone" : "adhan", location: location.value.trim(), enabled: !!(enabled && enabled.checked) };
       const index = items.findIndex(x => x.id === id);
       if (index >= 0) items[index] = record; else items.push(record);
@@ -151,7 +150,7 @@
         const item = items.find(x => x.id === edit.getAttribute("data-edit"));
         if (!item) return;
         editId.value = item.id; title.value = item.title; day.value = String(item.day);
-        time.value = item.time; reminder.value = String(item.reminder || 0); sound.value = item.sound === "custom-ringtone" ? "custom-ringtone" : "adhan"; if (enabled) enabled.checked = item.enabled !== false;
+        time.value = item.time; reminder.value = String(item.reminder || 0); sound.value = item.sound === "custom-ringtone" ? "custom-ringtone" : "adhan"; if (enabled) enabled.checked = item.enabled === true;
         location.value = item.location || ""; cancel.hidden = false; title.focus();
       } else if (del) {
         const id = del.getAttribute("data-delete");

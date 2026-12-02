@@ -532,6 +532,10 @@
   }
 
   function bind() {
+    // Bind the custom reminder switch at startup, not only after the settings view is opened.
+    // This keeps the control responsive when the app router restores a view without calling showView().
+    renderCustomReminder();
+    bindCustomReminder();
     const alarmList = document.getElementById("home-times");
     if (alarmList && !alarmList.dataset.alarmTimeObserver) {
       alarmList.dataset.alarmTimeObserver = "1";

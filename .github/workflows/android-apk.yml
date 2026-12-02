@@ -43,7 +43,9 @@ jobs:
 
       - name: Verify bundled Adhan audio
         run: |
-          curl -L --fail --silent --show-error https://slapalert.com/sounds/message-chime/download/ogg -o /tmp/soft-ping.ogg || curl -L --fail --silent --show-error https://sfxmint.com/dl/ui-chime-72.mp3 -o www/sounds/soft-ping.mp3
+          # The app now offers only Adhan and the device's phone ringtone.
+          # Keep the legacy bundled resource available without relying on third-party downloads.
+          if [ ! -s www/sounds/soft-ping.mp3 ]; then cp www/sounds/adhan.mp3 www/sounds/soft-ping.mp3; fi
           test -s www/sounds/soft-ping.mp3
           test -s www/sounds/adhan.mp3
           # Keep the Android build installable even if the optional Fajr recording is absent.

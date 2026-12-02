@@ -240,9 +240,13 @@
 
   function renderCustomReminder() {
     const prefs = SE.store && SE.store.prefs;
-    const cfg = prefs ? prefs.get("customDailyReminder", {enabled:false,time:"09:00",text:"زمان انجام کار دلخواه شماست",sound:"system"}) : {enabled:false,time:"09:00",text:"زمان انجام کار دلخواه شماست",sound:"system"};
+    const defaults = {enabled:false,time:"09:00",text:"زمان انجام کار دلخواه شماست",sound:"adhan"};
+    const cfg = prefs ? Object.assign({}, defaults, prefs.get("customDailyReminder", defaults) || {}) : defaults;
+    if (cfg.sound === "system") cfg.sound = "custom-ringtone";
+    if (!["adhan", "custom-ringtone"].includes(cfg.sound)) cfg.sound = "adhan";
+    if (prefs && prefs.get("customDailyReminder", {}).sound !== cfg.sound) prefs.set("customDailyReminder", cfg);
     const enabled=document.getElementById("custom-reminder-enabled"),time=document.getElementById("custom-reminder-time"),text=document.getElementById("custom-reminder-text"),sound=document.getElementById("custom-reminder-sound");
-    if(enabled)enabled.checked=!!cfg.enabled;if(time)time.value=cfg.time||"09:00";if(text)text.value=cfg.text||"";if(sound)sound.value=cfg.sound||"system";
+    if(enabled)enabled.checked=!!cfg.enabled;if(time)time.value=cfg.time||"09:00";if(text)text.value=cfg.text||"";if(sound)sound.value=cfg.sound;
   }
 
   function bindCustomReminder() {
@@ -251,6 +255,12 @@
     const status=document.getElementById("custom-reminder-status");
     if(save&&!save.dataset.bound){save.dataset.bound="1";save.addEventListener("click",async()=>{
       const cfg=read();if(!cfg.time||!cfg.text){if(status)status.textContent="ساعت و متن یادآوری را وارد کنید.";return;}
+      if (cfg.sound === "custom-ringtone") {
+        const nativePlugin=SE.native&&SE.native.plugin?SE.native.plugin("RingtonePicker"):null;
+        if(!nativePlugin||!nativePlugin.pickNotificationRingtone){toast(lang()==="en"?"Phone sound selection is available in the Android app.":"انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است.");return;}
+        try { const result=await nativePlugin.pickNotificationRingtone(); if(!result||!result.channelId)return; SE.store.prefs.set("customRingtoneChannelId",result.channelId); }
+        catch(e){toast(lang()==="en"?"Could not select phone ringtone.":"انتخاب زنگ گوشی انجام نشد.");return;}
+      }
       if(SE.store&&SE.store.prefs)SE.store.prefs.set("customDailyReminder",cfg);
       const r=await SE.alarms.scheduleCustomReminder(cfg);
       if(status)status.textContent=r.ok?(cfg.enabled?"یادآوری روزانه ذخیره شد و برای ۳۰ روز آینده زمان‌بندی شد.":"یادآوری خاموش شد."):(r.reason==="native_required"?"برای زمان‌بندی پایدار، از نسخه نصب‌شده اندروید استفاده کنید.":r.reason==="denied"?"اجازه اعلان را در تنظیمات گوشی فعال کنید.":"زمان‌بندی یادآوری انجام نشد.");

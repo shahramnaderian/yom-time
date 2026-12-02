@@ -8,6 +8,9 @@
   var status = document.getElementById("quran-assistant-status");
   var answer = document.getElementById("quran-assistant-answer");
   var allPromise = null;
+  function offlineDb(){return new Promise(function(resolve,reject){if(!window.indexedDB){reject(new Error("IndexedDB unavailable"));return;}var req=indexedDB.open("yomtime-quran-cache",1);req.onupgradeneeded=function(){req.result.createObjectStore("responses");};req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error);};});}
+  async function cachedResponse(url){try{var db=await offlineDb();return await new Promise(function(resolve,reject){var tx=db.transaction("responses","readonly"),r=tx.objectStore("responses").get(url);r.onsuccess=function(){resolve(r.result||null);};r.onerror=function(){reject(r.error);};});}catch(_){return null;}}
+  async function saveResponse(url,payload){try{var db=await offlineDb();await new Promise(function(resolve,reject){var tx=db.transaction("responses","readwrite");tx.objectStore("responses").put(payload,url);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error);};});}catch(e){console.warn("Quran cache:",e);}}
   function msg(fa,en){return document.documentElement.lang==="en"?en:fa;}
   function setStatus(s){if(status)status.textContent=s;}
   function normalize(s){
@@ -23,9 +26,16 @@
     return normalize(s).split(" ").filter(function(w){return w.length>1&&!stop.has(w);});
   }
   async function getJson(url){
-    var r=await fetch(url,{headers:{Accept:"application/json"}});
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    var p=await r.json();if(p.code!==200||!p.data)throw new Error("Quran API error");return p.data;
+    try{
+      var r=await fetch(url,{headers:{Accept:"application/json"}});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      var p=await r.json();if(p.code!==200||!p.data)throw new Error("Quran API error");
+      saveResponse(url,p);return p.data;
+    }catch(networkError){
+      var cached=await cachedResponse(url);
+      if(cached&&cached.code===200&&cached.data)return cached.data;
+      throw networkError;
+    }
   }
   function loadAll(){
     if(!allPromise)allPromise=Promise.all([getJson(api+"/quran/"+arEdition),getJson(api+"/quran/"+faEdition)]).then(function(sets){
@@ -34,6 +44,22 @@
       if(out.length!==6236)throw new Error("Unexpected Quran corpus size");return out;
     }).catch(function(e){allPromise=null;throw e;});
     return allPromise;
+  }
+  var topics = [
+    {name:"توحید و خداشناسی",keys:["توحید","خدا","الله","پروردگار","یگانگی"]},
+    {name:"نماز و عبادت",keys:["نماز","صلاة","صلوة","عبادت","سجده","رکوع"]},
+    {name:"صبر و شکیبایی",keys:["صبر","صابر","شکیبایی","استقامت"]},
+    {name:"رحمت و بخشایش",keys:["رحمت","مغفرت","بخشش","آمرزش","غفور"]},
+    {name:"عدالت و دادگری",keys:["عدالت","قسط","عدل","ظلم","ستم"]},
+    {name:"خانواده و والدین",keys:["خانواده","والدین","پدر","مادر","والد","فرزند"]},
+    {name:"بهشت و دوزخ",keys:["بهشت","جهنم","دوزخ","جنت","نار","آتش"]},
+    {name:"علم و دانایی",keys:["علم","دانش","دانایی","تعقل","تفکر","حکمت"]},
+    {name:"انفاق و کمک به نیازمندان",keys:["انفاق","صدقه","زکات","فقیر","مسکین","نیازمند"]},
+    {name:"پیامبران",keys:["پیامبر","رسول","موسی","عیسی","ابراهیم","نوح"]}
+  ];
+  function findTopic(query){
+    var q=normalize(query);
+    return topics.find(function(t){return t.keys.some(function(k){return q.includes(normalize(k));});})||null;
   }
   function parseRef(text){
     var normalized=String(text).replace(/[۰-۹٠-٩]/g,function(d){return String(d.charCodeAt(0)>=1632&&d.charCodeAt(0)<=1641?d.charCodeAt(0)-1632:d.charCodeAt(0)-1776);});
@@ -71,7 +97,7 @@
     if(answer){answer.hidden=false;answer.textContent=msg("در حال جست‌وجو…","Searching…");}
     if(send)send.disabled=true;
     try{
-      var all=await loadAll(),ref=parseRef(query),isSimilar=/متشابه|مثاني|مثانی|مشابه|شبیه|همانند|نظیر/i.test(query);
+      var all=await loadAll(),ref=parseRef(query),topic=findTopic(query),isSimilar=/متشابه|مثاني|مثانی|مشابه|شبیه|همانند|نظیر/i.test(query);
       if(ref){
         var source=all.find(function(v){return v.surahNumber===ref.surah&&v.ayahNumber===ref.ayah;});
         if(source){
@@ -83,12 +109,18 @@
           setStatus(msg("نتایج آیات مشابه آماده است.","Similar-wording results are ready."));return;
         }
       }
+      if(topic){
+        var topicWords=topic.keys.map(normalize);
+        var topicMatches=all.filter(function(v){var text=normalize(v.translation+" "+v.arabic);return topicWords.some(function(k){return text.includes(k);});});
+        render("",topicMatches.slice(0,40),msg("آیات یافت‌شده برای موضوع «"+topic.name+"» بر پایهٔ واژه‌های موجود در متن و ترجمه؛ این فهرست، نمایهٔ موضوعی ساده است.","Verses matched for topic: "+topic.name+". This is a simple keyword index."));
+        setStatus(msg(topicMatches.length+" آیه برای این موضوع پیدا شد.","Found "+topicMatches.length+" verses for this topic."));return;
+      }
       var queryWords=words(query),phrase=normalize(query),ranked=all.map(function(v){return score(v,queryWords,phrase);})
         .filter(function(x){return x.common>0||x.score>0;}).sort(function(a,b){return b.score-a.score||b.common-a.common;}).slice(0,12);
       if(isSimilar)render("",ranked.map(function(x){return x.item;}),msg("نزدیک‌ترین آیات بر پایهٔ واژه‌های پرسش پیدا شدند. برای مقایسهٔ دقیق‌تر، شمارهٔ آیه را مانند 2:2 وارد کنید. این نتایج به‌تنهایی تعیین‌کنندهٔ متشابهات اصطلاحی یا تفسیر آیات نیستند.","Closest verses by wording are shown. For verse-to-verse comparison, enter a reference such as 2:2. This is not a definitive scholarly classification."));
       else render("",ranked.map(function(x){return x.item;}),msg("این آیات از نظر واژگان به پرسش شما نزدیک‌اند. برای پرسش‌های تفسیری، این نسخه فقط منابع قرآنی مرتبط را بازیابی می‌کند و تفسیر مستقل تولید نمی‌کند.","These verses are lexically related to your question. This version retrieves Quranic sources but does not generate independent tafsir."));
       setStatus(msg(ranked.length+" آیهٔ مرتبط پیدا شد.","Found "+ranked.length+" related verses."));
-    }catch(e){setStatus(msg("دریافت متن قرآن ممکن نشد؛ اتصال اینترنت را بررسی کنید.","Could not load Quran. Check your internet connection."));if(answer){answer.hidden=false;answer.textContent=status.textContent;}console.error("Quran assistant:",e);}
+    }catch(e){setStatus(msg("متن قرآن در حافظهٔ آفلاین پیدا نشد. یک‌بار با اینترنت وارد بخش قرآن شوید تا متن ذخیره شود.","Quran data is not cached yet. Open the Quran section once while online to save it for offline use."));if(answer){answer.hidden=false;answer.textContent=status.textContent;}console.error("Quran assistant:",e);}
     finally{if(send)send.disabled=false;}
   }
   function fill(text){if(input){input.value=text;input.focus();}}

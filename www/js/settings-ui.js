@@ -16,6 +16,24 @@
     return (SE.i18n && SE.i18n.lang) || document.documentElement.lang || "fa";
   }
 
+  async function pickPhoneRingtone() {
+    const nativePlugin = SE.native && SE.native.plugin ? SE.native.plugin("RingtonePicker") : null;
+    if (!nativePlugin || !nativePlugin.pickPhoneRingtone) {
+      toast(lang() === "en" ? "Phone sound selection is available in the Android app." : "انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است.");
+      return;
+    }
+    try {
+      const result = await nativePlugin.pickPhoneRingtone();
+      if (!result || result.cancelled) return;
+      if (SE.store && SE.store.prefs) SE.store.prefs.set("customRingtoneChannelId", result.channelId);
+      SE.sounds.setSoundPref("custom-ringtone");
+      renderSoundOptions();
+      toast((lang() === "en" ? "Selected: " : "صدای انتخاب‌شده: ") + (result.title || ""));
+    } catch (error) {
+      toast(lang() === "en" ? "Could not open phone sound picker." : "باز کردن فهرست زنگ‌های گوشی ممکن نشد.");
+    }
+  }
+
   function renderSoundOptions() {
     const box = document.getElementById("sound-options");
     if (!box || !SE.sounds) return;
@@ -36,8 +54,7 @@
     box.querySelectorAll("[data-sound]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if(btn.getAttribute("data-sound")==="custom-ringtone"){
-          const picker=document.getElementById("pick-phone-ringtone");
-          if(picker)picker.click();
+          pickPhoneRingtone();
           return;
         }
         SE.sounds.setSoundPref(btn.getAttribute("data-sound"));
@@ -505,30 +522,6 @@
         } finally {
           prev.disabled = false;
         }
-      });
-    }
-
-    const ringtoneButton=document.getElementById("pick-phone-ringtone");
-    if(ringtoneButton&&!ringtoneButton.dataset.bound){
-      ringtoneButton.dataset.bound="1";
-      ringtoneButton.addEventListener("click",async()=>{
-        const nativePlugin=SE.native&&SE.native.plugin?SE.native.plugin("RingtonePicker"):null;
-        if(!nativePlugin||!nativePlugin.pickPhoneRingtone){
-          toast(lang()==="en"?"Phone sound selection is available in the Android app.":"انتخاب زنگ دلخواه فقط در نسخه اندروید در دسترس است.");
-          return;
-        }
-        ringtoneButton.disabled=true;
-        try{
-          const result=await nativePlugin.pickPhoneRingtone();
-          if(!result||result.cancelled)return;
-          if(SE.store&&SE.store.prefs)SE.store.prefs.set("customRingtoneChannelId",result.channelId);
-          SE.sounds.setSoundPref("custom-ringtone");
-          renderSoundOptions();
-          const message=(lang()==="en"?"Selected: ":"صدای انتخاب‌شده: ")+(result.title||"");
-          toast(message);
-        }catch(error){
-          toast(lang()==="en"?"Could not open phone sound picker.":"باز کردن فهرست زنگ‌های گوشی ممکن نشد.");
-        }finally{ringtoneButton.disabled=false;}
       });
     }
 

@@ -101,7 +101,7 @@
     root.dataset.initialized = "true";
     const form = $("#weekly-form"), list = $("#weekly-list"), status = $("#weekly-status");
     const editId = $("#weekly-edit-id"), title = $("#weekly-title"), day = $("#weekly-day");
-    const time = $("#weekly-time"), reminder = $("#weekly-reminder"), sound = $("#weekly-sound"), location = $("#weekly-location");
+    const time = $("#weekly-time"), reminder = $("#weekly-reminder"), sound = $("#weekly-sound"), enabled = $("#weekly-enabled"), location = $("#weekly-location");
     const cancel = $("#weekly-cancel");
     const lang = () => (SE.i18n && SE.i18n.lang) || document.documentElement.lang || "fa";
     const days = () => lang() === "en" ? DAYS_EN : DAYS_FA;
@@ -115,13 +115,14 @@
         return '<article class="weekly-session"><div class="weekly-session-main"><strong>' + escapeHTML(item.title) + '</strong>' +
           '<span>' + escapeHTML(days()[item.day]) + ' · ' + escapeHTML(item.time) + '</span>' +
           (item.location ? '<small>' + escapeHTML(item.location) + '</small>' : '') +
-          '<small>' + (lead ? 'یادآوری ' + lead + ' دقیقه قبل' : 'یادآوری در زمان شروع') + '</small></div>' +
+          '<small>' + (lead ? 'یادآوری ' + lead + ' دقیقه قبل' : 'یادآوری در زمان شروع') + '</small>' +
+          '<small>' + (item.enabled === false ? 'یادآوری غیرفعال' : 'یادآوری فعال') + '</small></div>' +
           '<div class="weekly-session-actions"><button type="button" data-edit="' + escapeHTML(item.id) + '">ویرایش</button>' +
           '<button type="button" data-delete="' + escapeHTML(item.id) + '">حذف</button></div></article>';
       }).join("");
     }
     function resetForm() {
-      form.reset(); editId.value = ""; reminder.value = "10"; time.value = "09:00"; cancel.hidden = true;
+      form.reset(); editId.value = ""; reminder.value = "10"; time.value = "09:00"; if (enabled) enabled.checked = false; if (sound) sound.value = "adhan"; cancel.hidden = true;
     }
     form.addEventListener("submit", async event => {
       event.preventDefault();
@@ -135,7 +136,8 @@
         try { const result = await nativePlugin.pickNotificationRingtone(); if (!result || !result.channelId) return; SE.store.prefs.set("customRingtoneChannelId", result.channelId); }
         catch (e) { say("انتخاب زنگ گوشی انجام نشد."); return; }
       }
-      const record = { id, title: name, day: Number(day.value), time: time.value, reminder: Number(reminder.value), sound: sound.value === "custom-ringtone" ? "custom-ringtone" : "adhan", location: location.value.trim(), enabled: true };
+      const previous = items.find(x => x.id === id);
+      const record = { id, title: name, day: Number(day.value), time: time.value, reminder: Number(reminder.value), sound: sound.value === "custom-ringtone" ? "custom-ringtone" : "adhan", location: location.value.trim(), enabled: !!(enabled && enabled.checked) };
       const index = items.findIndex(x => x.id === id);
       if (index >= 0) items[index] = record; else items.push(record);
       save(items); resetForm(); render();
@@ -149,7 +151,7 @@
         const item = items.find(x => x.id === edit.getAttribute("data-edit"));
         if (!item) return;
         editId.value = item.id; title.value = item.title; day.value = String(item.day);
-        time.value = item.time; reminder.value = String(item.reminder || 0); sound.value = item.sound === "custom-ringtone" ? "custom-ringtone" : "adhan";
+        time.value = item.time; reminder.value = String(item.reminder || 0); sound.value = item.sound === "custom-ringtone" ? "custom-ringtone" : "adhan"; if (enabled) enabled.checked = item.enabled !== false;
         location.value = item.location || ""; cancel.hidden = false; title.focus();
       } else if (del) {
         const id = del.getAttribute("data-delete");

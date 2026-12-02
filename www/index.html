@@ -120,6 +120,13 @@
     <section id="view-quran" class="view" hidden>
       <div class="settings-head"><h2>قرآن کریم</h2></div>
       <div class="card quran-controls">
+        <div class="quran-search">
+          <label class="weekly-field" for="quran-search-input">جست‌وجو در متن قرآن و ترجمه</label>
+          <div class="quran-search-row"><input id="quran-search-input" type="search" placeholder="یک کلمه یا عبارت بنویسید…" autocomplete="off"><button type="button" id="quran-search-button" class="primary">جست‌وجو</button></div>
+          <button type="button" id="quran-similar-mode" class="ghost quran-similar-mode">راهنمای آیات متشابه</button>
+          <p class="quran-search-hint">برای یافتن آیات مشابه، پس از بارگذاری سوره روی «آیات مشابه» زیر هر آیه بزنید.</p>
+        </div>
+        <div id="quran-search-results" class="quran-search-results" hidden></div>
         <label class="weekly-field" for="quran-surah-select">انتخاب سوره</label>
         <select id="quran-surah-select" class="quran-select"><option value="">در حال دریافت فهرست سوره‌ها…</option></select>
         <label class="alarm-row quran-translation-toggle"><span class="alarm-name">نمایش ترجمهٔ معزی</span><input id="quran-translation-visible" type="checkbox" checked><span class="switch"></span></label>

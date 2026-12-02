@@ -1,5 +1,5 @@
 // Offline app-shell cache (browser/PWA use only)
-const V = 'se-v49';
+const V = 'se-v50';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'css/settings.css', 'manifest.webmanifest', 'icons/icon.svg', 'sounds/adhan.mp3', 'sounds/adhan-fajr.mp3',
   'data/quran-corpus.json',

@@ -30,7 +30,7 @@
       var r=await fetch(url,{headers:{Accept:"application/json"}});
       if(!r.ok)throw new Error("HTTP "+r.status);
       var p=await r.json();if(p.code!==200||!p.data)throw new Error("Quran API error");
-      saveResponse(url,p);return p.data;
+      await saveResponse(url,p);return p.data;
     }catch(networkError){
       var cached=await cachedResponse(url);
       if(cached&&cached.code===200&&cached.data)return cached.data;

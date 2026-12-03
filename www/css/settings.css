@@ -1,44 +1,113 @@
-/* تنظیمات صدا و آلارم و قرآن */
+/* تنظیمات صدا و آلارم و قرآن — UI مدرن */
 .settings-head { padding: 16px 16px 0; }
 .settings-head h2 { margin: 0; font-size: 1.25rem; }
 .settings-icon { margin-inline-end: 6px; }
 
-.sound-options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+/* گزینه‌های صدا */
+.sound-options { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
 .sound-opt {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 12px 14px; border: 1.5px solid var(--line, #eee); border-radius: 12px;
-  background: var(--surface, #fff); font-family: inherit; font-size: 0.95rem;
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 14px 16px; border: 1.5px solid var(--line, #e2ebe4);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffefa, #f8fbf7);
+  font-family: inherit; font-size: 0.95rem;
   color: var(--ink); cursor: pointer; text-align: start;
+  box-shadow: 0 2px 10px rgba(23, 99, 72, 0.04);
+  transition: border-color .2s, background .2s, box-shadow .2s, transform .15s;
 }
-.sound-opt.selected { border-color: var(--brand, #C22928); background: var(--chip, #FCEAE6); }
-.sound-icon { font-size: 1.3rem; width: 1.6em; text-align: center; }
-.sound-label { flex: 1; font-weight: 500; }
-.sound-check { color: var(--brand, #C22928); font-weight: 700; }
+.sound-opt:active { transform: scale(.985); }
+.sound-opt.selected {
+  border-color: var(--brand, #176348);
+  background: linear-gradient(135deg, #eef7f1, #e3f1e8);
+  box-shadow: 0 4px 16px rgba(23, 99, 72, 0.1);
+}
+.sound-icon {
+  display: grid; place-items: center;
+  width: 42px; height: 42px; border-radius: 12px;
+  background: #e7f0e8; font-size: 1.25rem;
+}
+.sound-opt.selected .sound-icon { background: #d5ebd9; }
+.sound-label { flex: 1; font-weight: 600; }
+.sound-check {
+  display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--brand, #176348); color: #fff;
+  font-size: .85rem; font-weight: 700;
+}
 
 .sound-preview-btn {
-  width: 100%; margin-top: 4px; padding: 10px; border-radius: 10px;
-  border: 1px solid var(--brand, #C22928); background: transparent;
-  color: var(--brand, #C22928); font-family: inherit; font-weight: 600; cursor: pointer;
+  width: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 14px;
+  border: 1.5px solid var(--brand, #176348);
+  background: linear-gradient(180deg, #fff, #f4faf6);
+  color: var(--brand, #176348); font-family: inherit; font-weight: 700;
+  cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s;
+}
+.sound-preview-btn:active {
+  transform: translateY(1px);
+  background: #e7f0e8;
 }
 
-.alarm-toggles { display: flex; flex-direction: column; gap: 8px; padding: 3px 0; }
+/* کارت‌های آلارم */
+.alarm-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 2px;
+}
+
+.alarm-event-row {
+  padding: 0;
+  border: 1px solid #e1ebe4;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffefa 0%, #f7fbf8 100%);
+  box-shadow: 0 4px 16px rgba(23, 99, 72, 0.05);
+  overflow: hidden;
+  transition: border-color .22s, box-shadow .22s;
+}
+.alarm-event-row:has(.alarm-row input:checked) {
+  border-color: color-mix(in srgb, var(--brand, #176348) 40%, transparent);
+  box-shadow: 0 6px 20px rgba(23, 99, 72, 0.1);
+}
+.alarm-event-row:last-child { border-bottom: 1px solid #e1ebe4; }
+
 .alarm-row {
-  position: relative; display: flex; align-items: center; justify-content: space-between;
-  gap: 14px; min-height: 58px; box-sizing: border-box;
-  padding: 12px 14px; border: 1px solid var(--line, #e7ece8);
-  border-radius: 15px; background: var(--card, #fff); cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: border-color .2s, background .2s, box-shadow .2s;
-  touch-action: manipulation; user-select: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 62px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .2s;
+  touch-action: manipulation;
+  user-select: none;
 }
 .alarm-row:has(input:checked) {
-  border-color: color-mix(in srgb, var(--brand, #176348) 34%, transparent);
-  background: color-mix(in srgb, var(--brand, #176348) 6%, var(--card, #fff));
+  background: linear-gradient(90deg, rgba(23, 99, 72, 0.06), transparent 70%);
 }
-.alarm-row:last-child { border-bottom: 1px solid var(--line, #e7ece8); }
-.alarm-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 1; min-width: 0; font-size: .96rem; font-weight: 650; position: relative; z-index: 1; pointer-events: none; }
+.alarm-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  font-size: .98rem;
+  font-weight: 700;
+  color: #1a3d30;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ناحیه لمس کامل ردیف */
 .alarm-row input[type="checkbox"] {
-  /* Cover the entire row so Android WebView reliably receives the tap.
-     A 1×1 invisible checkbox often misses touch events on mobile. */
   position: absolute;
   inset: 0;
   width: 100%;
@@ -51,23 +120,124 @@
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* سوئیچ مدرن */
 .alarm-row .switch {
-  width: 50px; height: 29px; border-radius: 99px; background: #aeb8b1;
-  position: relative; transition: background .22s, box-shadow .22s; flex: 0 0 50px;
-  box-shadow: inset 0 1px 2px rgba(0,0,0,.12);
-  pointer-events: none; z-index: 1;
+  width: 52px;
+  height: 30px;
+  border-radius: 99px;
+  background: #c5cec8;
+  position: relative;
+  transition: background .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+  flex: 0 0 52px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.12);
+  pointer-events: none;
+  z-index: 1;
 }
 .alarm-row .switch::after {
-  content: ""; position: absolute; width: 23px; height: 23px; border-radius: 50%;
-  background: #fff; top: 3px; inset-inline-start: 3px;
-  transition: transform .22s cubic-bezier(.2,.8,.2,1); box-shadow: 0 1px 4px rgba(0,0,0,.22);
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff, #f3f3f3);
+  top: 3px;
+  inset-inline-start: 3px;
+  transition: transform .28s cubic-bezier(.34,1.4,.64,1), box-shadow .22s;
+  box-shadow: 0 2px 6px rgba(0,0,0,.18);
 }
-.alarm-row input:checked + .switch { background: var(--brand, #176348); }
-.alarm-row input:checked + .switch::after { transform: translateX(-21px); }
-html[dir="ltr"] .alarm-row input:checked + .switch::after { transform: translateX(21px); }
-.alarm-row:focus-within { outline: 3px solid color-mix(in srgb, var(--brand, #176348) 28%, transparent); outline-offset: 2px; }
-.alarm-time { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted, #68756e); font-size: .84rem; }
+.alarm-row input:checked + .switch {
+  background: linear-gradient(135deg, #176348, #2a8a5e);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.08), 0 0 0 3px rgba(23, 99, 72, 0.12);
+}
+.alarm-row input:checked + .switch::after {
+  transform: translateX(-22px);
+  box-shadow: 0 2px 8px rgba(23, 99, 72, 0.28);
+}
+html[dir="ltr"] .alarm-row input:checked + .switch::after {
+  transform: translateX(22px);
+}
+.alarm-row:focus-within {
+  outline: none;
+}
+.alarm-row:focus-within .switch {
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.12), 0 0 0 3px rgba(23, 99, 72, 0.2);
+}
 
+.alarm-time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--brand, #176348);
+  font-size: .9rem;
+  font-weight: 700;
+  direction: ltr;
+}
+.alarm-time-caption {
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--muted, #68756e);
+  direction: rtl;
+  margin-inline-end: 4px;
+}
+
+/* تنظیمات زیر هر آلارم */
+.alarm-event-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 16px 16px;
+  border-top: 1px solid #edf2ee;
+  background: rgba(255,255,255,.55);
+}
+.alarm-event-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  font-size: .85rem;
+}
+.alarm-setting-caption {
+  color: var(--muted, #68756e);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.alarm-lead-value {
+  font-weight: 800;
+  color: var(--brand, #176348);
+  font-size: .95rem;
+}
+.alarm-event-setting input[type=range] {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--brand, #176348);
+  cursor: pointer;
+}
+.alarm-event-setting select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid #d5e3d9;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(23, 99, 72, 0.04);
+  transition: border-color .2s, box-shadow .2s;
+}
+.alarm-event-setting select:focus {
+  outline: none;
+  border-color: var(--brand, #176348);
+  box-shadow: 0 0 0 3px rgba(23, 99, 72, 0.12);
+}
+
+@media (max-width: 400px) {
+  .alarm-event-options { grid-template-columns: 1fr; gap: 14px; }
+}
+
+/* بقیه استایل‌ها */
 .quran-time-row {
   display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; align-items: flex-end;
 }
@@ -103,34 +273,32 @@ html[dir="ltr"] .alarm-row input:checked + .switch::after { transform: translate
 }
 .reminder-control .time-input { width: 76px; }
 
-/* یادآوری هفتگی یوم سبت */
-
 /* برنامهٔ جلسات هفتگی */
 .weekly-field { display:flex; flex-direction:column; gap:6px; margin:12px 0; color:var(--muted); font-size:.9rem; }
-.weekly-field input, .weekly-field select { width:100%; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font:inherit; }
+.weekly-field input, .weekly-field select { width:100%; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); font:inherit; }
 .weekly-form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .weekly-form-actions { display:flex; gap:10px; align-items:center; }
 .weekly-form-actions .primary { flex:1; width:auto; margin:12px 0 0; }
 .weekly-form-actions .ghost { margin-top:12px; }
 .weekly-list { display:flex; flex-direction:column; gap:10px; }
-.weekly-session { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border:1px solid var(--line); border-radius:12px; }
+.weekly-session { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; }
 .weekly-session.is-disabled { opacity:.55; }
 .weekly-session-main { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .weekly-session-main strong { font-size:1rem; }
 .weekly-session-main span { color:var(--brand); font-weight:600; }
 .weekly-session-main small { color:var(--muted); overflow-wrap:anywhere; }
 .weekly-session-actions { display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
-.weekly-session-actions button { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background:var(--chip); color:var(--ink); font:inherit; cursor:pointer; }
+.weekly-session-actions button { border:1px solid var(--line); border-radius:10px; padding:7px 12px; background:var(--chip); color:var(--ink); font:inherit; cursor:pointer; }
 @media(max-width:380px) { .weekly-form-row { grid-template-columns:1fr; gap:0; } }
 
 /* پیگیری عبادت روزانه */
 .worship-section-title{font-weight:700;margin:16px 0 8px}
 .worship-prayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.worship-prayer{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.worship-prayer{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer}
 .worship-prayer input{width:20px;height:20px;accent-color:var(--brand)}
-#worship-date,#worship-quran-pages,#worship-dhikr-count{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+#worship-date,#worship-quran-pages,#worship-dhikr-count{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
 .worship-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.worship-report-grid>div{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.worship-report-grid>div{display:flex;flex-direction:column;gap:3px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .worship-report-grid strong{font-size:1.25rem;color:var(--brand)}
 .worship-report-grid span{font-size:.8rem;color:var(--muted)}
 .worship-progress{height:9px;background:var(--chip);border-radius:99px;overflow:hidden;margin:14px 0 7px}
@@ -139,7 +307,7 @@ html[dir="ltr"] .alarm-row input:checked + .switch::after { transform: translate
 @media(max-width:480px){.tabbar a{font-size:.72rem;padding:6px 2px}.tabbar{gap:0}}
 
 /* بازی‌وارسازی و ستاره‌های عبادت */
-.worship-wallet-card{background:linear-gradient(135deg,#fff8d9,#fff);border:1px solid #f0d98a}
+.worship-wallet-card{background:linear-gradient(135deg,#fff8d9,#fff);border:1px solid #f0d98a;border-radius:18px}
 .worship-wallet-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .worship-wallet-caption{display:block;color:#755b14;font-size:.85rem}
 .worship-star-count{display:block;color:#8a5a00;font-size:1.8rem;margin-top:3px}
@@ -149,14 +317,41 @@ html[dir="ltr"] .alarm-row input:checked + .switch::after { transform: translate
 .worship-level-track{height:10px;border-radius:20px;background:#f1e7c5;overflow:hidden;margin:12px 0 6px}
 .worship-level-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#e5a900,#f7d65b)}
 #worship-wallet small{color:#806a35}
-.worship-howto{display:flex;flex-direction:column;gap:7px;background:var(--chip)}
+.worship-howto{display:flex;flex-direction:column;gap:7px;background:var(--chip);border-radius:14px}
 .worship-howto span{font-size:.9rem}
 .worship-howto small{color:var(--muted);line-height:1.7}
 .worship-prayer small{margin-inline-start:auto;color:#9a6b00;font-weight:700;white-space:nowrap}
 
-.custom-reminder-toggle{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
-.custom-reminder-toggle .switch{pointer-events:none}
-.custom-reminder-toggle.is-on .switch{background:var(--brand,#C22928)}
-.custom-reminder-toggle.is-on .switch::after{transform:translateX(-18px)}
-html[dir="ltr"] .custom-reminder-toggle.is-on .switch::after{transform:translateX(18px)}
-.custom-reminder-toggle:focus-visible{outline:2px solid var(--brand,#C22928);outline-offset:2px}
+/* سوئیچ یادآوری دلخواه */
+.custom-reminder-toggle{
+  appearance:none;-webkit-appearance:none;width:100%;
+  border:1px solid var(--line,#e2ebe4);border-radius:16px;
+  background:linear-gradient(180deg,#fffefa,#f7fbf8);
+  color:inherit;font:inherit;text-align:inherit;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;
+  padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:0 2px 10px rgba(23,99,72,.04);
+  transition:border-color .2s, box-shadow .2s;
+}
+.custom-reminder-toggle .switch{
+  width:52px;height:30px;border-radius:99px;background:#c5cec8;
+  position:relative;flex:0 0 52px;pointer-events:none;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.12);
+  transition:background .25s;
+}
+.custom-reminder-toggle .switch::after{
+  content:"";position:absolute;width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(180deg,#fff,#f3f3f3);top:3px;inset-inline-start:3px;
+  transition:transform .28s cubic-bezier(.34,1.4,.64,1);
+  box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+.custom-reminder-toggle.is-on{
+  border-color:color-mix(in srgb, var(--brand,#176348) 40%, transparent);
+  box-shadow:0 4px 16px rgba(23,99,72,.1);
+}
+.custom-reminder-toggle.is-on .switch{
+  background:linear-gradient(135deg,#176348,#2a8a5e);
+}
+.custom-reminder-toggle.is-on .switch::after{transform:translateX(-22px)}
+html[dir="ltr"] .custom-reminder-toggle.is-on .switch::after{transform:translateX(22px)}
+.custom-reminder-toggle:focus-visible{outline:3px solid rgba(23,99,72,.25);outline-offset:2px}

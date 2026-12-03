@@ -101,6 +101,23 @@ public class RingingAlarmPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void isRinging(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("ringing", AlarmRingingService.isRinging);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void stopRinging(PluginCall call) {
+        boolean stopped = getContext().stopService(
+            new Intent(getContext(), AlarmRingingService.class)
+        );
+        JSObject result = new JSObject();
+        result.put("stopped", stopped);
+        call.resolve(result);
+    }
+
+    @PluginMethod
     public void cancel(PluginCall call) {
         try {
             JSONArray ids = call.getArray("ids");

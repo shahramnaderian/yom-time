@@ -35,10 +35,10 @@ function init(){
   wallet.innerHTML=
    '<div class="worship-wallet-top"><div><span class="worship-wallet-caption">گنجینهٔ تلاش‌های تو</span><strong class="worship-star-count">⭐ '+count+'</strong></div><div class="worship-level-icon">'+w.level.icon+'</div></div>'+
    '<div class="worship-level-row"><strong>سطح '+w.level.name+'</strong><span>🔥 '+w.streak.toLocaleString("fa-IR")+' روز پیوسته</span></div>'+
-   '<div class="worship-game-board"><div class="worship-tank-wrap"><div class="worship-tank" role="img" aria-label="مخزن ستاره‌ها؛ '+progress+' درصد تا سطح بعدی پر شده است.">'+
+   '<div class="worship-game-board"><div class="worship-tank-wrap"><div class="worship-tank" role="img" aria-label="مخزن ستاره‌ها؛ '+progress+' درصد پر شده است.">'+
    '<div class="worship-tank-fill" style="height:'+progress+'%"><span class="worship-tank-star star-a">⭐</span><span class="worship-tank-star star-b">✦</span><span class="worship-tank-star star-c">⭐</span><span class="worship-tank-star star-d">✧</span></div></div><span class="worship-tank-glint" aria-hidden="true"></span>'+particles+'</div>'+
    '<div class="worship-tank-copy"><strong>'+progress.toLocaleString("fa-IR")+'٪ مخزن پر شده</strong><span>'+(w.stars>=tankCapacity?'مخزن ۵۰۰۰ ستاره‌ای کامل شد!':(tankCapacity-w.stars).toLocaleString("fa-IR")+' ستاره تا تکمیل مخزن')+'</span><small>'+(next?'تا سطح '+next.name+'، '+w.remaining.toLocaleString("fa-IR")+' ستاره مانده است.':'به بالاترین سطح فعلی رسیدی!')+'</small></div></div>'+
-   (next?'<div class="worship-level-track"><span style="width:'+progress+'%"></span></div>':'<div class="worship-level-track"><span style="width:100%"></span></div>');
+   (next?'<div class="worship-level-track"><span style="width:'+w.progress+'%"></span></div>':'<div class="worship-level-track"><span style="width:100%"></span></div>');
   if(rain){wallet.classList.remove("worship-stars-arriving");void wallet.offsetWidth;wallet.classList.add("worship-stars-arriving");}
   lastWalletStars=w.stars;
  }

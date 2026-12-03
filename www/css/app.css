@@ -475,3 +475,12 @@ button.ghost { border-color:#176348;color:#176348; }
 @media(prefers-reduced-motion:reduce) {
   .tabbar .tabbar-content,.tabbar .tabbar-icon { transition:none; }
 }
+
+/* Keep the active pill on the icon group, not on the text label. */
+.tabbar a.active .tabbar-label,
+.tabbar a[aria-current="page"] .tabbar-label {
+  display:block;
+  padding:0;
+  background:transparent;
+  border-radius:0;
+}

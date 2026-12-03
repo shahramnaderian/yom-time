@@ -401,3 +401,13 @@ button.ghost { border-color:#176348;color:#176348; }
 .quran-assistant-result .quran-result-ref{margin-bottom:6px}
 .quran-assistant-result .quran-result-ar{font-size:1.18rem;line-height:2}
 .quran-assistant-result .quran-result-fa{font-size:.9rem;line-height:1.9}
+
+
+/* Consistent illustrated icons for the bottom navigation */
+.tabbar a { min-width:0; padding:5px 2px 6px; display:flex; align-items:center; justify-content:center; }
+.tabbar .tabbar-content { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:0; padding:3px 4px; border-radius:14px; }
+.tabbar .tabbar-icon { width:22px; height:22px; flex:0 0 22px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; transition:transform .18s ease,stroke-width .18s ease; }
+.tabbar .tabbar-label { display:block; white-space:nowrap; font-size:.68rem; line-height:1.25; }
+.tabbar a[aria-current="page"] .tabbar-content,.tabbar a.active .tabbar-content { background:#e7f0e8; }
+.tabbar a[aria-current="page"] .tabbar-icon,.tabbar a.active .tabbar-icon { transform:translateY(-1px); stroke-width:2.1; }
+@media(max-width:380px) { .tabbar .tabbar-label { font-size:.61rem; } .tabbar .tabbar-icon { width:20px;height:20px;flex-basis:20px; } }

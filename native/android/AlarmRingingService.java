@@ -19,6 +19,7 @@ import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
 
 public class AlarmRingingService extends Service {
+    public static volatile boolean isRinging = false;
     private static final String CHANNEL = "yomtime-ringing-v1";
     private static final String RINGTONE_PREFS = "yom_time_ringtone";
     private static final String RINGTONE_URI_KEY = "notification_uri";
@@ -71,6 +72,7 @@ public class AlarmRingingService extends Service {
             .build();
 
         startForeground(NOTIFICATION_ID, notification);
+        isRinging = true;
         play(sound == null ? "adhan" : sound);
         return START_NOT_STICKY;
     }
@@ -160,6 +162,7 @@ public class AlarmRingingService extends Service {
     public void onDestroy() {
         stopSound();
         stopForeground(true);
+        isRinging = false;
         super.onDestroy();
     }
 

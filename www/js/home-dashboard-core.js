@@ -217,7 +217,7 @@ function render(){
  catch(e){$("home-times").innerHTML="<p>محاسبهٔ اوقات در دسترس نیست.</p>";return}
  const nightTimes={nightEnd:ev.nauticalBegin,night1:ev.night1,night2:ev.night2};
  const list=names.map(([key,label])=>({key,label,time:nightKeys.includes(key)?nightTimes[key]:ev[key]})).filter(x=>x.time);
- $("home-times").innerHTML='<div id="home-alarm-schedule-status" role="status" aria-live="polite" '+(homeAlarmScheduleStatus?'':'hidden')+' style="font-size:.82rem;padding:6px 2px">'+homeAlarmScheduleStatus+'</div>'+list.map(x=>{
+ $("home-times").innerHTML='<div id="home-alarm-schedule-status" role="status" aria-live="polite" '+(homeAlarmScheduleStatus?'':'hidden')+' style="font-size:.82rem;padding:6px 2px">'+homeAlarmScheduleStatus+'</div><button id="home-stop-ringing" type="button" hidden aria-label="توقف اذان و آلارم" style="margin:4px 0 10px;padding:10px 14px;border:0;border-radius:10px;background:#b42318;color:#fff;font:inherit;cursor:pointer">توقف اذان/آلارم</button>'+list.map(x=>{
   const p=homeAlarmPrefs()[x.key]||{enabled:false,minutes:5,sound:"adhan"};
   const soundLabels=[["adhan","اذان"],["happy-chime","زنگ شاد"],["notification-bell","زنگ اعلان"],["cheerful-piano","پیانوی شاد"],["custom-ringtone","انتخاب از زنگ‌های گوشی…"]];
   const soundOptions=soundLabels.map(([id,label])=>'<option value="'+id+'" '+((p.sound||"adhan")===id?'selected':'')+'>'+label+'</option>').join("");
@@ -250,8 +250,45 @@ function render(){
   }
   saveHomeAlarm(key,{sound});
  }));
+ bindHomeStopRingingButton();
  if(!render._homeAlarmInteractions){const root=$("home-times");["pointerdown","touchstart","click"].forEach(type=>root.addEventListener(type,e=>{if(e.target.closest(".home-alarm-options"))e.stopPropagation()},true));render._homeAlarmInteractions=true;}
  if(!render._homeAlarmStyle){const st=document.createElement("style");st.textContent=".home-prayer-row-alarm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.home-prayer-row-alarm .home-alarm-controls{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;border-top:1px solid #edf0f2;padding-top:10px}.home-alarm-toggle{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:140px;border:0;border-radius:11px;background:#edf5fa;padding:8px 12px;color:#657384;font:inherit;font-size:.85rem;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}.home-alarm-toggle .alarm-name{font-size:.85rem}.home-alarm-toggle .switch{width:44px;height:26px;border-radius:13px;background:#ccc;position:relative;transition:background .2s;flex-shrink:0;pointer-events:none}.home-alarm-toggle .switch::after{content:\"\";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:2px;inset-inline-start:2px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.home-alarm-toggle.is-on .switch{background:#246f9e}.home-alarm-toggle.is-on .switch::after{transform:translateX(-18px)}html[dir=\"ltr\"] .home-alarm-toggle.is-on .switch::after{transform:translateX(18px)}.home-alarm-toggle:focus-visible{outline:2px solid #246f9e;outline-offset:2px}.home-alarm-options[hidden]{display:none!important}.home-alarm-options{display:flex;flex:1;gap:10px;flex-wrap:wrap}.home-alarm-options label{display:flex;flex:1;min-width:135px;flex-direction:column;gap:5px;color:#657384;font-size:.8rem}.home-alarm-options select{width:100%;min-height:42px;border:1px solid #dce2e8;border-radius:10px;padding:8px;background:#fff;color:#35495a;font:inherit;font-size:.88rem}";document.head.appendChild(st);render._homeAlarmStyle=true;}
+}
+function refreshHomeStopRingingButton(){
+ const button=$("home-stop-ringing");
+ if(!button)return;
+ const plugin=SE.native&&SE.native.plugin?SE.native.plugin("RingingAlarm"):null;
+ if(!plugin||typeof plugin.isRinging!=="function"){button.hidden=true;return;}
+ Promise.resolve().then(()=>plugin.isRinging()).then(state=>{
+  button.hidden=!(state&&state.ringing);
+ }).catch(error=>{
+  button.hidden=true;
+  console.warn("[YomTime] Could not read native alarm state:",error);
+ });
+}
+function bindHomeStopRingingButton(){
+ const button=$("home-stop-ringing");
+ if(!button)return;
+ if(!button.dataset.stopBound){
+  button.dataset.stopBound="1";
+  button.addEventListener("click",async()=>{
+   button.disabled=true;
+   try{
+    const result=SE.alarms&&SE.alarms.stopRinging?await SE.alarms.stopRinging():{ok:false};
+    if(result&&result.ok){
+     button.hidden=true;
+     setHomeAlarmScheduleStatus("صدای اذان/آلارم متوقف شد.",false);
+    }else{
+     setHomeAlarmScheduleStatus("توقف آلارم انجام نشد. دوباره تلاش کنید.",true);
+    }
+   }catch(error){
+    setHomeAlarmScheduleStatus("خطا در توقف آلارم: "+String(error&&error.message||error),true);
+   }finally{
+    button.disabled=false;
+   }
+  });
+ }
+ refreshHomeStopRingingButton();
 }
 let homeAlarmScheduleInFlight=null;
 let homeAlarmScheduleAgain=false;
@@ -308,6 +345,13 @@ async function scheduleHomeAlarms(){
 }
 SE.homeAlarmScheduler=scheduleHomeAlarms;
 function init(){
+ if(!init._stopRingingRefreshBound && typeof document!=="undefined"){
+  init._stopRingingRefreshBound=true;
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshHomeStopRingingButton();});
+  if(typeof window!=="undefined"&&typeof window.setInterval==="function"){
+   init._stopRingingRefreshTimer=window.setInterval(()=>{if(!document.hidden)refreshHomeStopRingingButton();},2000);
+  }
+ }
  // Rebuild alarms when Android brings the app back after exact-alarm access
  // changes or a long period without opening the app.
  if(!init._alarmResumeBound && SE.native && SE.native.plugin){
@@ -315,7 +359,7 @@ function init(){
   if(app && app.addListener){
    init._alarmResumeBound=true;
    app.addListener("appStateChange",state=>{
-    if(state && state.isActive) scheduleHomeAlarms();
+    if(state && state.isActive){scheduleHomeAlarms();refreshHomeStopRingingButton();}
    });
   }
  }

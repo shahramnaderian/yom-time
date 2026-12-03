@@ -156,11 +156,11 @@
       ).join("");
       return (
         '<div class="alarm-event-row">' +
-          '<div class="alarm-row">' +
+          '<label class="alarm-row">' +
             '<span class="alarm-name"><span>' + (isFa ? ty.labelFa : ty.labelEn) + '</span><span class="alarm-time"><span class="alarm-time-caption">' + (isFa ? "وقت شرعی:" : "Prayer time:") + '</span> ' + time + '</span></span>' +
-            '<input type="checkbox" data-alarm="' + ty.key + '" ' + (on ? "checked" : "") + '>' +
-            '<span class="switch"></span>' +
-          '</div>' +
+            '<input type="checkbox" data-alarm="' + ty.key + '" aria-label="' + (isFa ? ty.labelFa : ty.labelEn) + '" ' + (on ? "checked" : "") + '>' +
+            '<span class="switch" aria-hidden="true"></span>' +
+          '</label>' +
           '<div class="alarm-event-options">' +
             '<label class="alarm-event-setting"><span class="alarm-setting-caption">' + (isFa ? "هشدار قبل از وقت" : "Alert before") + '</span>' +
               '<span class="alarm-lead-value" data-alarm-lead-label="' + ty.key + '">' + numberFormat.format(minutes) + (isFa ? " دقیقه" : " min") + '</span>' +

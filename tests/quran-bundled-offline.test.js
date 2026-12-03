@@ -77,7 +77,7 @@ test("Quran reader and lexical assistant prefer the bundled adapter before remot
   assert.match(assistant, /window\.YomQuranData[\s\S]{0,100}getJson\(url\)/);
   assert.match(index, /<script src="js\/quran-data\.js"><\/script>/);
   assert.match(serviceWorker, /'data\/quran-corpus\.json'/);
-  assert.match(serviceWorker, /'data\\/QURAN-NOTICE\\.txt'/);
+  assert.ok(serviceWorker.includes("'data/QURAN-NOTICE.txt'"));
   const notice = fs.readFileSync(path.join(root, "www", "data", "QURAN-NOTICE.txt"), "utf8");
   assert.match(notice, /Tanzil Project/);
   assert.match(notice, /Creative Commons Attribution 3.0/);

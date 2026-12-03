@@ -81,7 +81,7 @@
       const nextDate = new Date(Date.UTC(year, month - 1, day + 1));
       const nextEvents = SE.place.timesFor(place, nextDate.getUTCFullYear(), nextDate.getUTCMonth() + 1, nextDate.getUTCDate(), "legacy");
       const toMinutes = (value) => {
-        const m = /^(\\d{1,2}):(\\d{2})$/.exec(String(value || ""));
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(value || ""));
         return m ? Number(m[1]) * 60 + Number(m[2]) : null;
       };
       const fmt = (value) => {
@@ -108,7 +108,7 @@
     if (document.getElementById("alarm-time-style")) return;
     const style = document.createElement("style");
     style.id = "alarm-time-style";
-    style.textContent = ".alarm-name{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0}.alarm-time{font-variant-numeric:tabular-nums;color:var(--brand,#176348);font-size:.9em;font-weight:700;direction:ltr;white-space:nowrap}.alarm-time-caption{font-size:.78em;font-weight:500;color:var(--muted,#68756e);direction:rtl}";
+    style.textContent = ".alarm-name{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0}.alarm-time{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:4px;text-align:center;font-variant-numeric:tabular-nums;color:var(--brand,#176348);font-size:.9em;font-weight:700;direction:ltr;white-space:nowrap}.alarm-time-caption{font-size:.78em;font-weight:500;color:var(--muted,#68756e);direction:rtl}";
     document.head.appendChild(style);
   })();
 
@@ -143,7 +143,7 @@
     box.innerHTML = types.map((ty) => {
       const on = !!enabled[ty.key];
       const rawTime = times[ty.key];
-      const time = rawTime && /^\\d{1,2}:\\d{2}$/.test(String(rawTime))
+      const time = rawTime && /^\d{1,2}:\d{2}$/.test(String(rawTime))
         ? String(rawTime).split(":").map((v) => numberFormat.format(Number(v))).join(":")
         : "—";
       const cfg = eventPrefs[ty.key] || {};

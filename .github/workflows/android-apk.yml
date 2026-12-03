@@ -355,7 +355,7 @@ jobs:
           if not all(os.environ.get(name) for name in names):
               print("Stable signing secrets are not configured; using temporary debug signing for this build.")
               with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                  output.write("configured=false\\n")
+                  output.write("configured=false\n")
               gradle.write_text(text)
               raise SystemExit(0)
 
@@ -388,7 +388,7 @@ jobs:
               raise SystemExit("Could not configure release signing")
           gradle.write_text(text)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write("configured=true\\n")
+              output.write("configured=true\n")
           print("Configured stable signing for debug and release APKs.")
           PY
 
@@ -440,9 +440,20 @@ jobs:
           tag_name: android-latest
           name: Latest Android APK
           target_commitish: ${{ github.sha }}
-          files: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish signed release APK
+        if: steps.signing.outputs.configured == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Latest Android APK
+          target_commitish: ${{ github.sha }}
+          files: android/app/build/outputs/apk/release/app-release.apk
           overwrite_files: true
           make_latest: true
         env:

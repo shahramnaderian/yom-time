@@ -224,14 +224,30 @@ function render(){
   const controls='<div class="home-alarm-controls"><button type="button" class="home-alarm-toggle alarm-row '+(p.enabled?'is-on':'')+'" title="وضعیت آلارم" role="switch" aria-checked="'+(p.enabled?'true':'false')+'" data-home-alarm="'+x.key+'"><span class="alarm-name">وضعیت آلارم</span><span class="switch"></span></button><div class="home-alarm-options" '+(!p.enabled?'hidden':'')+'><label>اعلان قبل از زمان<select data-home-minutes="'+x.key+'">'+Array.from({length:60},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(Number(p.minutes)===n?'selected':'')+'>'+fa(n)+' دقیقه قبل</option>').join('')+'</select></label><label>صدای آلارم<select data-home-sound="'+x.key+'">'+soundOptions+'</select></label></div></div>';
   return '<div class="home-prayer-row home-prayer-row-alarm"><div class="home-prayer-name">'+x.label+'</div><time>'+fa(x.time)+'</time>'+controls+'</div>';
  }).join("");
- $("home-times").querySelectorAll("[data-home-alarm]").forEach(el=>el.addEventListener("click",()=>{
+ const toggleHomeAlarm=el=>{
   const enabled=el.getAttribute("aria-checked")!=="true";
   el.setAttribute("aria-checked",enabled?"true":"false");
   el.classList.toggle("is-on",enabled);
-  const options=el.closest(".home-alarm-controls").querySelector(".home-alarm-options");
+  const controls=el.closest(".home-alarm-controls");
+  const options=controls&&controls.querySelector(".home-alarm-options");
   saveHomeAlarm(el.dataset.homeAlarm,{enabled});
-  if(options)options.hidden=!enabled;
- }));
+  if(options){options.hidden=!enabled;if(enabled)options.removeAttribute("hidden");}
+ };
+ $("home-times").querySelectorAll("[data-home-alarm]").forEach(el=>{
+  // Android WebViews can occasionally miss the synthesized click after touch.
+  // Handle the completed pointer gesture directly, while retaining click for
+  // keyboard/assistive-technology activation and older browsers.
+  el.addEventListener("pointerup",e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   e.preventDefault();
+   el.dataset.lastPointerToggle=String(Date.now());
+   toggleHomeAlarm(el);
+  });
+  el.addEventListener("click",e=>{
+   if(Date.now()-Number(el.dataset.lastPointerToggle||0)<1000){e.preventDefault();return;}
+   toggleHomeAlarm(el);
+  });
+ });
  $("home-times").querySelectorAll("[data-home-minutes]").forEach(el=>el.addEventListener("change",()=>saveHomeAlarm(el.dataset.homeMinutes,{minutes:Number(el.value)})));
  $("home-times").querySelectorAll("[data-home-sound]").forEach(el=>el.addEventListener("change",async()=>{
   const key=el.dataset.homeSound,sound=el.value;

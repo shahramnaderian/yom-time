@@ -61,3 +61,23 @@ www/js/zakat-reminder.js   زکات (روز ۲۹)
 www/js/dates.js            تقویم سه‌گانه
 www/js/settings-ui.js      تنظیمات
 ```
+
+## ساخت نسخه Release امضاشده اندروید
+
+Workflow علاوه بر APK آزمایشی، در صورت تنظیم کلید امضای پایدار، فایل `app-release.apk` را نیز می‌سازد و در Artifact و Release با نام `app-release.apk` منتشر می‌کند.
+
+برای فعال‌کردن آن، در مخزن GitHub به مسیر **Settings → Secrets and variables → Actions → New repository secret** بروید و این چهار Secret را اضافه کنید:
+
+- `ANDROID_KEYSTORE_BASE64`: محتوای فایل JKS به صورت Base64 و بدون خط جدید
+- `ANDROID_KEYSTORE_PASSWORD`: رمز keystore
+- `ANDROID_KEY_ALIAS`: نام alias کلید
+- `ANDROID_KEY_PASSWORD`: رمز کلید
+
+**مهم:** فایل JKS و رمزها را در Git یا در فایل‌های عمومی قرار ندهید. از keystore نسخه پشتیبان امن تهیه کنید؛ به‌روزرسانی‌های بعدی همین برنامه باید با همان کلید امضا شوند. تا زمانی که این چهار Secret تنظیم نشده باشند، workflow فقط APK آزمایشی Debug را می‌سازد و فایل Release تولید نمی‌کند.
+
+برای ساخت keystore می‌توانید روی رایانه‌ای که JDK نصب دارد از `keytool` استفاده کنید:
+```bash
+keytool -genkeypair -v -keystore yom-time-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias yom-time
+base64 -w 0 yom-time-upload.jks
+```
+خروجی دستور دوم را فقط در Secret مربوط به `ANDROID_KEYSTORE_BASE64` قرار دهید.

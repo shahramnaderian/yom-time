@@ -6,7 +6,7 @@ const DEFAULT_CITY={lat:35.6892,lng:51.3890,tz:"Asia/Tehran",city:"تهران",c
 const names=[["fajr","نماز صبح"],["sunrise","طلوع خورشید"],["dhuhr","نماز ظهر"],["asr","نماز عصر"],["maghrib","نماز مغرب"],["isha","نماز عشا"],["nightEnd","پایان شب"],["night1","یک‌سوم شب"],["night2","دوسوم شب"]];
 const nightKeys=["nightEnd","night1","night2"];
 const nightLabels={nightEnd:"پایان شب",night1:"یک‌سوم شب",night2:"دوسوم شب"};
-const DEFAULT_HOME_ALARMS=Object.fromEntries(names.map(([key])=>[key,{enabled:false,minutes:5,sound:"adhan"}]));
+const DEFAULT_HOME_ALARMS=Object.fromEntries(names.map(([key])=>[key,{enabled:true,minutes:5,sound:"adhan"}]));
 function homeAlarmPrefs(){
  const saved=SE.store&&SE.store.prefs?SE.store.prefs.get("homeEventAlarms",null):null;
  const legacy=SE.store&&SE.store.prefs?SE.store.prefs.get("nightEventAlarms",{}):{};
@@ -14,7 +14,8 @@ function homeAlarmPrefs(){
  const out={};
  names.forEach(([key])=>{
   const hasSaved=!!(saved&&saved[key]&&typeof saved[key].enabled==="boolean");
-  out[key]=Object.assign({},DEFAULT_HOME_ALARMS[key],{enabled:hasSaved?saved[key].enabled:!!oldEnabled[key]},saved&&saved[key]||{});
+  const hasLegacyEnabled=Object.prototype.hasOwnProperty.call(oldEnabled,key);
+  out[key]=Object.assign({},DEFAULT_HOME_ALARMS[key],{enabled:hasSaved?saved[key].enabled:(hasLegacyEnabled?!!oldEnabled[key]:DEFAULT_HOME_ALARMS[key].enabled)},saved&&saved[key]||{});
  });
  nightKeys.forEach(k=>{if(!saved&&legacy[k])out[k]=Object.assign({},out[k],legacy[k]);});
  let migrated=false;
@@ -29,7 +30,7 @@ function homeAlarmPrefs(){
 }
 function saveHomeAlarm(key,patch){
  const p=homeAlarmPrefs();
- p[key]=Object.assign({enabled:false,minutes:5,sound:"adhan"},p[key]||{},patch);
+ p[key]=Object.assign({enabled:true,minutes:5,sound:"adhan"},p[key]||{},patch);
  p[key].minutes=Math.max(1,Math.min(60,Math.round(Number(p[key].minutes)||5)));
  if(!["adhan","happy-chime","notification-bell","cheerful-piano","custom-ringtone"].includes(p[key].sound))p[key].sound="adhan";
  if(SE.store&&SE.store.prefs)SE.store.prefs.set("homeEventAlarms",p);
@@ -218,20 +219,36 @@ function render(){
  const nightTimes={nightEnd:ev.nauticalBegin,night1:ev.night1,night2:ev.night2};
  const list=names.map(([key,label])=>({key,label,time:nightKeys.includes(key)?nightTimes[key]:ev[key]})).filter(x=>x.time);
  $("home-times").innerHTML='<div id="home-alarm-schedule-status" role="status" aria-live="polite" '+(homeAlarmScheduleStatus?'':'hidden')+' style="font-size:.82rem;padding:6px 2px">'+homeAlarmScheduleStatus+'</div><button id="home-stop-ringing" type="button" hidden aria-label="توقف اذان و آلارم" style="margin:4px 0 10px;padding:10px 14px;border:0;border-radius:10px;background:#b42318;color:#fff;font:inherit;cursor:pointer">توقف اذان/آلارم</button>'+list.map(x=>{
-  const p=homeAlarmPrefs()[x.key]||{enabled:false,minutes:5,sound:"adhan"};
+  const p=homeAlarmPrefs()[x.key]||{enabled:true,minutes:5,sound:"adhan"};
   const soundLabels=[["adhan","اذان"],["happy-chime","زنگ شاد"],["notification-bell","زنگ اعلان"],["cheerful-piano","پیانوی شاد"],["custom-ringtone","انتخاب از زنگ‌های گوشی…"]];
   const soundOptions=soundLabels.map(([id,label])=>'<option value="'+id+'" '+((p.sound||"adhan")===id?'selected':'')+'>'+label+'</option>').join("");
   const controls='<div class="home-alarm-controls"><button type="button" class="home-alarm-toggle alarm-row '+(p.enabled?'is-on':'')+'" title="وضعیت آلارم" role="switch" aria-checked="'+(p.enabled?'true':'false')+'" data-home-alarm="'+x.key+'"><span class="alarm-name">وضعیت آلارم</span><span class="switch"></span></button><div class="home-alarm-options" '+(!p.enabled?'hidden':'')+'><label>اعلان قبل از زمان<select data-home-minutes="'+x.key+'">'+Array.from({length:60},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(Number(p.minutes)===n?'selected':'')+'>'+fa(n)+' دقیقه قبل</option>').join('')+'</select></label><label>صدای آلارم<select data-home-sound="'+x.key+'">'+soundOptions+'</select></label></div></div>';
   return '<div class="home-prayer-row home-prayer-row-alarm"><div class="home-prayer-name">'+x.label+'</div><time>'+fa(x.time)+'</time>'+controls+'</div>';
  }).join("");
- $("home-times").querySelectorAll("[data-home-alarm]").forEach(el=>el.addEventListener("click",()=>{
+ const toggleHomeAlarm=el=>{
   const enabled=el.getAttribute("aria-checked")!=="true";
   el.setAttribute("aria-checked",enabled?"true":"false");
   el.classList.toggle("is-on",enabled);
-  const options=el.closest(".home-alarm-controls").querySelector(".home-alarm-options");
+  const controls=el.closest(".home-alarm-controls");
+  const options=controls&&controls.querySelector(".home-alarm-options");
   saveHomeAlarm(el.dataset.homeAlarm,{enabled});
-  if(options)options.hidden=!enabled;
- }));
+  if(options){options.hidden=!enabled;if(enabled)options.removeAttribute("hidden");}
+ };
+ $("home-times").querySelectorAll("[data-home-alarm]").forEach(el=>{
+  // Android WebViews can occasionally miss the synthesized click after touch.
+  // Handle the completed pointer gesture directly, while retaining click for
+  // keyboard/assistive-technology activation and older browsers.
+  el.addEventListener("pointerup",e=>{
+   if(e.button!==undefined&&e.button!==0)return;
+   e.preventDefault();
+   el.dataset.lastPointerToggle=String(Date.now());
+   toggleHomeAlarm(el);
+  });
+  el.addEventListener("click",e=>{
+   if(Date.now()-Number(el.dataset.lastPointerToggle||0)<1000){e.preventDefault();return;}
+   toggleHomeAlarm(el);
+  });
+ });
  $("home-times").querySelectorAll("[data-home-minutes]").forEach(el=>el.addEventListener("change",()=>saveHomeAlarm(el.dataset.homeMinutes,{minutes:Number(el.value)})));
  $("home-times").querySelectorAll("[data-home-sound]").forEach(el=>el.addEventListener("change",async()=>{
   const key=el.dataset.homeSound,sound=el.value;

@@ -393,7 +393,7 @@
 <script>
 (function () {
   "use strict";
-  var tabs = ["home", "create", "archive", "quran", "worship", "weekly", "settings"];
+  var tabs = ["home", "create", "archive", "quran", "worship", "weekly", "qibla", "settings"];
   function showTab(tab) {
     if (tabs.indexOf(tab) === -1) return;
     document.querySelectorAll("main .view").forEach(function (view) {
@@ -405,12 +405,15 @@
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
+    if (tab === "qibla" && window.SE && SE.qibla && typeof SE.qibla.render === "function") {
+      SE.qibla.render();
+    }
     if (window.SE_settingsUI && typeof window.SE_settingsUI.showView === "function" && tab === "settings") {
       window.SE_settingsUI.showView("settings");
     }
   }
   function tabFromHash() {
-    var match = /^#\/(home|create|archive|quran|worship|weekly|settings)$/.exec(location.hash);
+    var match = /^#\\/(home|create|archive|quran|worship|weekly|qibla|settings)$/.exec(location.hash);
     return match ? match[1] : "home";
   }
   document.addEventListener("click", function (event) {

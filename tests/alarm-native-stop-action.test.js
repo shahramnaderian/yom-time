@@ -10,7 +10,7 @@ const stopReceiver = fs.readFileSync(path.join(nativeDir, "AlarmStopReceiver.jav
 test("ringing notification exposes a stop action handled by the native receiver", () => {
   assert.match(service, /new Intent\(this, AlarmStopReceiver\.class\)/);
   assert.match(service, /addAction\([\s\S]*?"توقف زنگ"/);
-  assert.match(stopReceiver, /stopService\\(new Intent\\(c,\\s*AlarmRingingService\\.class\\)\\)/);
+  assert.match(stopReceiver, /stopService\(new Intent\(c,\s*AlarmRingingService\.class\)\)/);
 });
 
 test("stopping the ringing service releases audio and removes its foreground notification", () => {

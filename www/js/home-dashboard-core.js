@@ -237,10 +237,10 @@ function render(){
   const key=el.dataset.homeSound,sound=el.value;
   if(sound==="custom-ringtone"){
    const picker=SE.native&&SE.native.plugin?SE.native.plugin("RingtonePicker"):null;
-   if(!picker||!picker.pickNotificationRingtone){el.value=homeAlarmPrefs()[key].sound||"adhan";return;}
+   if(!picker||!picker.pickPhoneRingtone){el.value=homeAlarmPrefs()[key].sound||"adhan";return;}
    el.disabled=true;
    try{
-    const result=await picker.pickNotificationRingtone();
+    const result=await picker.pickPhoneRingtone();
     if(!result||result.cancelled){el.value=homeAlarmPrefs()[key].sound||"adhan";return;}
     if(SE.store&&SE.store.prefs)SE.store.prefs.set("customRingtoneChannelId",result.channelId);
     saveHomeAlarm(key,{sound:"custom-ringtone"});

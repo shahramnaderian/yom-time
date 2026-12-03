@@ -56,30 +56,33 @@
 }
 
 .alarm-event-row {
-  padding: 0;
-  border: 1px solid #e1ebe4;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #fffefa 0%, #f7fbf8 100%);
+  padding: 0 !important;
+  border: 1px solid #e1ebe4 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #fffefa 0%, #f7fbf8 100%) !important;
   box-shadow: 0 4px 16px rgba(23, 99, 72, 0.05);
   overflow: hidden;
   transition: border-color .22s, box-shadow .22s;
+  margin: 0;
 }
 .alarm-event-row:has(.alarm-row input:checked) {
-  border-color: color-mix(in srgb, var(--brand, #176348) 40%, transparent);
+  border-color: color-mix(in srgb, var(--brand, #176348) 40%, transparent) !important;
   box-shadow: 0 6px 20px rgba(23, 99, 72, 0.1);
 }
-.alarm-event-row:last-child { border-bottom: 1px solid #e1ebe4; }
+.alarm-event-row:last-child {
+  border-bottom: 1px solid #e1ebe4 !important;
+}
 
 .alarm-row {
   position: relative;
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   min-height: 62px;
   box-sizing: border-box;
-  padding: 14px 16px;
-  border: 0;
+  padding: 14px 16px !important;
+  border: 0 !important;
   border-radius: 0;
   background: transparent;
   cursor: pointer;
@@ -92,7 +95,7 @@
   background: linear-gradient(90deg, rgba(23, 99, 72, 0.06), transparent 70%);
 }
 .alarm-name {
-  display: flex;
+  display: flex !important;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -103,7 +106,7 @@
   color: #1a3d30;
   position: relative;
   z-index: 1;
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 /* ناحیه لمس کامل ردیف */
@@ -182,44 +185,44 @@ html[dir="ltr"] .alarm-row input:checked + .switch::after {
 
 /* تنظیمات زیر هر آلارم */
 .alarm-event-options {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-  padding: 4px 16px 16px;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 12px !important;
+  padding: 4px 16px 16px !important;
   border-top: 1px solid #edf2ee;
   background: rgba(255,255,255,.55);
 }
 .alarm-event-setting {
-  display: flex;
+  display: flex !important;
   flex-direction: column;
-  gap: 7px;
+  gap: 7px !important;
   min-width: 0;
   font-size: .85rem;
 }
 .alarm-setting-caption {
   color: var(--muted, #68756e);
-  font-size: .78rem;
+  font-size: .78rem !important;
   font-weight: 600;
 }
 .alarm-lead-value {
-  font-weight: 800;
-  color: var(--brand, #176348);
+  font-weight: 800 !important;
+  color: var(--brand, #176348) !important;
   font-size: .95rem;
 }
 .alarm-event-setting input[type=range] {
-  width: 100%;
+  width: 100% !important;
   height: 28px;
-  accent-color: var(--brand, #176348);
+  accent-color: var(--brand, #176348) !important;
   cursor: pointer;
 }
 .alarm-event-setting select {
-  width: 100%;
+  width: 100% !important;
   max-width: 100%;
   min-width: 0;
-  padding: 10px 12px;
-  border: 1.5px solid #d5e3d9;
-  border-radius: 12px;
-  background: #fff;
+  padding: 10px 12px !important;
+  border: 1.5px solid #d5e3d9 !important;
+  border-radius: 12px !important;
+  background: #fff !important;
   color: inherit;
   font: inherit;
   font-size: .88rem;
@@ -229,12 +232,12 @@ html[dir="ltr"] .alarm-row input:checked + .switch::after {
 }
 .alarm-event-setting select:focus {
   outline: none;
-  border-color: var(--brand, #176348);
+  border-color: var(--brand, #176348) !important;
   box-shadow: 0 0 0 3px rgba(23, 99, 72, 0.12);
 }
 
 @media (max-width: 400px) {
-  .alarm-event-options { grid-template-columns: 1fr; gap: 14px; }
+  .alarm-event-options { grid-template-columns: 1fr !important; gap: 14px !important; }
 }
 
 /* بقیه استایل‌ها */

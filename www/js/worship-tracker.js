@@ -25,9 +25,22 @@ function init(){
  if(!date||!prayerBox||!pages||!dhikr||!report)return;
  const today=new Date();date.value=dateKey(today);date.max=date.value;
  prayerBox.innerHTML=PRAYERS.map(k=>'<label class="worship-prayer"><input type="checkbox" data-prayer="'+k+'"><span>'+LABELS[k]+'</span><small>+۱۰ ⭐</small></label>').join("");
- function renderWallet(){
-  if(!wallet)return;const all=readAll(),w=calculateWallet(all,today),next=w.next;
-  wallet.innerHTML='<div class="worship-wallet-top"><div><span class="worship-wallet-caption">موجودی ستاره‌های تو</span><strong class="worship-star-count">⭐ '+w.stars.toLocaleString("fa-IR")+'</strong></div><div class="worship-level-icon">'+w.level.icon+'</div></div><div class="worship-level-row"><strong>سطح '+w.level.name+'</strong><span>🔥 '+w.streak.toLocaleString("fa-IR")+' روز پیوسته</span></div>'+(next?'<div class="worship-level-track"><span style="width:'+w.progress+'%"></span></div><small>'+w.remaining.toLocaleString("fa-IR")+' ستاره تا سطح '+next.name+'</small>':'<small>به بالاترین سطح فعلی رسیدی؛ آفرین!</small>');
+ let lastWalletStars=null;
+ function renderWallet(celebrate){
+  if(!wallet)return;
+  const all=readAll(),w=calculateWallet(all,today),next=w.next;
+  const count=w.stars.toLocaleString("fa-IR"),tankCapacity=5000,progress=Math.max(0,Math.min(100,Math.round(w.stars/tankCapacity*100)));
+  const rain=!!celebrate&&lastWalletStars!==null&&w.stars>lastWalletStars;
+  const particles=rain?'<div class="worship-star-rain" aria-hidden="true"><span>⭐</span><span>✨</span><span>⭐</span><span>✦</span><span>⭐</span><span>✨</span></div>':'';
+  wallet.innerHTML=
+   '<div class="worship-wallet-top"><div><span class="worship-wallet-caption">گنجینهٔ تلاش‌های تو</span><strong class="worship-star-count">⭐ '+count+'</strong></div><div class="worship-level-icon">'+w.level.icon+'</div></div>'+
+   '<div class="worship-level-row"><strong>سطح '+w.level.name+'</strong><span>🔥 '+w.streak.toLocaleString("fa-IR")+' روز پیوسته</span></div>'+
+   '<div class="worship-game-board"><div class="worship-tank-wrap"><div class="worship-tank" role="img" aria-label="مخزن ستاره‌ها؛ '+progress+' درصد پر شده است.">'+
+   '<div class="worship-tank-fill" style="height:'+progress+'%"><span class="worship-tank-star star-a">⭐</span><span class="worship-tank-star star-b">✦</span><span class="worship-tank-star star-c">⭐</span><span class="worship-tank-star star-d">✧</span></div></div><span class="worship-tank-glint" aria-hidden="true"></span>'+particles+'</div>'+
+   '<div class="worship-tank-copy"><strong>'+progress.toLocaleString("fa-IR")+'٪ مخزن پر شده</strong><span>'+(w.stars>=tankCapacity?'مخزن ۵۰۰۰ ستاره‌ای کامل شد!':(tankCapacity-w.stars).toLocaleString("fa-IR")+' ستاره تا تکمیل مخزن')+'</span><small>'+(next?'تا سطح '+next.name+'، '+w.remaining.toLocaleString("fa-IR")+' ستاره مانده است.':'به بالاترین سطح فعلی رسیدی!')+'</small></div></div>'+
+   (next?'<div class="worship-level-track"><span style="width:'+w.progress+'%"></span></div>':'<div class="worship-level-track"><span style="width:100%"></span></div>');
+  if(rain){wallet.classList.remove("worship-stars-arriving");void wallet.offsetWidth;wallet.classList.add("worship-stars-arriving");}
+  lastWalletStars=w.stars;
  }
  function renderReport(){
   const keys=lastSevenKeys(new Date()),summary=summarize(readAll(),keys);
@@ -43,7 +56,7 @@ function init(){
  function persist(){
   const r={prayers:{},quranPages:pages.value,dhikrCount:dhikr.value};
   prayerBox.querySelectorAll("[data-prayer]").forEach(el=>r.prayers[el.dataset.prayer]=el.checked);
-  saveDay(date.value||dateKey(new Date()),r);renderWallet();renderReport();
+  saveDay(date.value||dateKey(new Date()),r);renderWallet(true);renderReport();
   if(status)status.textContent="ثبت شد! ستاره‌هایت به‌روز شد ⭐";
  }
  prayerBox.addEventListener("change",persist);pages.addEventListener("change",persist);dhikr.addEventListener("change",persist);

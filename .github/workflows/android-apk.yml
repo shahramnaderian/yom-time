@@ -328,6 +328,65 @@ jobs:
           print("Verified custom Kaaba/Jerusalem launcher icons after Capacitor sync.")
           PY
 
+      - name: Configure stable Android APK signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/yom-time-upload.jks
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, re
+          from pathlib import Path
+
+          gradle = Path("android/app/build.gradle")
+          text = gradle.read_text()
+          run_number = os.environ.get("GITHUB_RUN_NUMBER", "")
+          if not run_number.isdigit():
+              raise SystemExit("GITHUB_RUN_NUMBER is missing or invalid")
+          text, count = re.subn(r"versionCode\s+\d+", f"versionCode {run_number}", text, count=1)
+          if count != 1:
+              raise SystemExit("Could not find generated Android versionCode")
+
+          names = ("ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
+          if not all(os.environ.get(name) for name in names):
+              print("Stable signing secrets are not configured; using temporary debug signing for this build.")
+              gradle.write_text(text)
+              raise SystemExit(0)
+
+          keystore = Path(os.environ["ANDROID_KEYSTORE_PATH"])
+          keystore.write_bytes(base64.b64decode(os.environ["ANDROID_KEYSTORE_BASE64"], validate=True))
+          signing = """
+              signingConfigs {
+                  stable {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+          if "signingConfigs {" not in text:
+              text = re.sub(r"android\s*\{", lambda m: m.group(0) + signing, text, count=1)
+          else:
+              raise SystemExit("Unexpected existing signingConfigs block; refusing to overwrite it")
+
+          match = re.search(r"buildTypes\s*\{", text)
+          if not match:
+              raise SystemExit("Could not find Android buildTypes block")
+          start = match.end()
+          tail = text[start:]
+          if not re.search(r"debug\s*\{", tail):
+              text = text[:start] + "\n        debug { signingConfig signingConfigs.stable }\n" + text[start:]
+          text, count = re.subn(r"release\s*\{", lambda m: m.group(0) + "\n            signingConfig signingConfigs.stable", text, count=1)
+          if count != 1:
+              raise SystemExit("Could not configure release signing")
+          gradle.write_text(text)
+          print("Configured stable signing for debug and release APKs.")
+          PY
+
       - name: Build debug APK
         run: |
           cd android

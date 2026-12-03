@@ -13,22 +13,14 @@
     { key: "night2",     labelFa: "دو‌سوم شب",    labelEn: "2/3 of night", col: 10 }
   ];
 
+  // New installations start with every prayer alarm disabled.
+  // Existing saved choices are always respected.
   const DEFAULT_ENABLED = {
-    fajr: true, sunrise: true, dhuhr: true, asr: true,
-    maghrib: true, isha: true, night1: true, night2: true
+    fajr: false, sunrise: false, dhuhr: false, asr: false,
+    maghrib: false, isha: false, night1: false, night2: false
   };
 
-  function ensureAllAlarmsEnabledOnce() {
-    const prefs = SE.store && SE.store.prefs;
-    if (!prefs || prefs.get("alarmAllEnabledAppliedV1", false)) return;
-    const enabled = {};
-    ALARM_TYPES.forEach(type => { enabled[type.key] = true; });
-    setEnabled(enabled);
-    prefs.set("alarmAllEnabledAppliedV1", true);
-  }
-
   function getEnabled() {
-    ensureAllAlarmsEnabledOnce();
     const prefs = SE.store && SE.store.prefs;
     const home = prefs ? prefs.get("homeEventAlarms", null) : null;
     const legacy = prefs ? prefs.get("alarms", DEFAULT_ENABLED) : DEFAULT_ENABLED;

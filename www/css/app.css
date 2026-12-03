@@ -484,3 +484,10 @@ button.ghost { border-color:#176348;color:#176348; }
   background:transparent;
   border-radius:0;
 }
+
+
+/* Sacred Quran tab: emerald cover with a soft gold accent */
+.tabbar a:nth-child(4) .tabbar-icon { color:#176348; background:#e8f2e8; }
+.tabbar a:nth-child(4) .tabbar-label { color:#85672c; }
+.tabbar a:nth-child(4)[aria-current="page"] .tabbar-content,
+.tabbar a:nth-child(4).active .tabbar-content { background:#f5f0df; }

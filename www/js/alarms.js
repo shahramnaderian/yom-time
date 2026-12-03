@@ -18,7 +18,17 @@
     maghrib: true, isha: true, night1: true, night2: true
   };
 
+  function ensureAllAlarmsEnabledOnce() {
+    const prefs = SE.store && SE.store.prefs;
+    if (!prefs || prefs.get("alarmAllEnabledAppliedV1", false)) return;
+    const enabled = {};
+    ALARM_TYPES.forEach(type => { enabled[type.key] = true; });
+    setEnabled(enabled);
+    prefs.set("alarmAllEnabledAppliedV1", true);
+  }
+
   function getEnabled() {
+    ensureAllAlarmsEnabledOnce();
     const prefs = SE.store && SE.store.prefs;
     const home = prefs ? prefs.get("homeEventAlarms", null) : null;
     const legacy = prefs ? prefs.get("alarms", DEFAULT_ENABLED) : DEFAULT_ENABLED;

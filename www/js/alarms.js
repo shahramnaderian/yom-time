@@ -385,6 +385,42 @@ async function scheduleCustomReminder(settings) {
     } catch(e) { return {ok:false,error:String(e.message||e)}; }
   }
 
+  async function isRinging() {
+    const native = SE.platform && SE.platform.isNative && SE.platform.isNative();
+    if (!native) return { ok: true, ringing: false, method: "web" };
+    const plugin = SE.native && SE.native.plugin ? SE.native.plugin("RingingAlarm") : null;
+    if (!plugin || typeof plugin.isRinging !== "function") {
+      return { ok: false, reason: "native_alarm_status_unavailable" };
+    }
+    try {
+      const result = await plugin.isRinging();
+      return { ok: true, ringing: !!(result && result.ringing), method: "native" };
+    } catch (error) {
+      return { ok: false, error: String(error && error.message || error) };
+    }
+  }
+
+  async function stopRinging() {
+    const native = SE.platform && SE.platform.isNative && SE.platform.isNative();
+    if (native) {
+      const plugin = SE.native && SE.native.plugin ? SE.native.plugin("RingingAlarm") : null;
+      if (!plugin || typeof plugin.stopRinging !== "function") {
+        return { ok: false, reason: "native_alarm_stop_unavailable" };
+      }
+      try {
+        const result = await plugin.stopRinging();
+        return { ok: true, stopped: !!(result && result.stopped), method: "native" };
+      } catch (error) {
+        return { ok: false, error: String(error && error.message || error) };
+      }
+    }
+    if (SE.sounds && typeof SE.sounds.stopAdhan === "function") {
+      SE.sounds.stopAdhan();
+      return { ok: true, stopped: true, method: "web" };
+    }
+    return { ok: false, reason: "alarm_audio_unavailable" };
+  }
+
   async function cancelAll() {
     try {
       const p = SE.notify && SE.notify.plugin ? SE.notify.plugin() : null;
@@ -421,7 +457,7 @@ async function scheduleCustomReminder(settings) {
   SE.alarms = {
     ALARM_TYPES, DEFAULT_ENABLED,
     getEnabled, setEnabled, toggle,
-    buildNotifications, timeToDate, scheduleForDay, scheduleForMonth, scheduleHomeEvents, scheduleCustomReminder, cancelAll
+    buildNotifications, timeToDate, scheduleForDay, scheduleForMonth, scheduleHomeEvents, scheduleCustomReminder, isRinging, stopRinging, cancelAll
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = SE.alarms;

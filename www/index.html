@@ -386,5 +386,44 @@
   }, { once: true });
 })();
 </script>
+
+<script>
+(function () {
+  "use strict";
+  var tabs = ["home", "create", "archive", "quran", "worship", "weekly", "settings"];
+  function showTab(tab) {
+    if (tabs.indexOf(tab) === -1) return;
+    document.querySelectorAll("main .view").forEach(function (view) {
+      view.hidden = view.id !== "view-" + tab;
+    });
+    document.querySelectorAll(".tabbar a[data-tab]").forEach(function (link) {
+      var active = link.getAttribute("data-tab") === tab;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    if (window.SE_settingsUI && typeof window.SE_settingsUI.showView === "function" && tab === "settings") {
+      window.SE_settingsUI.showView("settings");
+    }
+  }
+  function tabFromHash() {
+    var match = /^#\/(home|create|archive|quran|worship|weekly|settings)$/.exec(location.hash);
+    return match ? match[1] : "home";
+  }
+  document.addEventListener("click", function (event) {
+    var link = event.target && event.target.closest ? event.target.closest(".tabbar a[data-tab]") : null;
+    if (!link) return;
+    var tab = link.getAttribute("data-tab");
+    if (tabs.indexOf(tab) === -1) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (location.hash !== "#/" + tab) location.hash = "#/" + tab;
+    showTab(tab);
+  }, true);
+  window.addEventListener("hashchange", function () { showTab(tabFromHash()); });
+  showTab(tabFromHash());
+})();
+</script>
+
 </body>
 </html>

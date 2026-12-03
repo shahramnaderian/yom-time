@@ -143,7 +143,7 @@
     box.innerHTML = types.map((ty) => {
       const on = !!enabled[ty.key];
       const rawTime = times[ty.key];
-      const time = rawTime && /^\d{1,2}:\d{2}$/.test(String(rawTime))
+      const time = rawTime && /^\\d{1,2}:\\d{2}$/.test(String(rawTime))
         ? String(rawTime).split(":").map((v) => numberFormat.format(Number(v))).join(":")
         : "—";
       const cfg = eventPrefs[ty.key] || {};
@@ -175,10 +175,32 @@
     }).join("");
 
     box.querySelectorAll("[data-alarm]").forEach((input) => {
-      input.addEventListener("change", () => {
-        SE.alarms.toggle(input.getAttribute("data-alarm"), input.checked);
+      const applyToggle = () => {
+        const key = input.getAttribute("data-alarm");
+        SE.alarms.toggle(key, input.checked);
         toast(t("alarms_saved", isFa ? "آلارم‌ها ذخیره شد" : "Alarms saved"));
-      });
+      };
+      // change covers normal activation via the full-row hit target.
+      input.addEventListener("change", applyToggle);
+      // Android WebViews can miss checkbox change after touch on styled switches.
+      // Mirror the home-dashboard approach: also react to the completed pointer gesture.
+      const row = input.closest(".alarm-row");
+      if (row) {
+        row.addEventListener("pointerup", (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          // Ignore gestures that started on nested interactive controls (none expected in the row).
+          if (e.target && (e.target.closest("select") || e.target.closest("input[type=range]"))) return;
+          // If the native checkbox already flipped, change will fire; only force-toggle when needed.
+          const before = input.checked;
+          // Defer one frame so the browser can apply the default label/checkbox toggle first.
+          requestAnimationFrame(() => {
+            if (input.checked === before) {
+              input.checked = !before;
+              applyToggle();
+            }
+          });
+        });
+      }
     });
 
     const saveEventPref = (key, patch) => {
@@ -245,7 +267,7 @@
       ".alarm-event-row{padding:10px 0;border-bottom:1px solid #e5e9e5}" +
       ".alarm-event-row:last-child{border-bottom:0}" +
       ".alarm-event-row .alarm-row{border:0;padding:8px 0;display:flex;align-items:center;gap:14px}" +
-      ".alarm-event-row .alarm-name{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0}" +
+      ".alarm-event-row .alarm-name{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0;pointer-events:none}" +
       ".alarm-event-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:4px 4px 8px 4px}" +
       ".alarm-event-setting{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:.85rem}" +
       ".alarm-setting-caption{color:var(--muted,#68756e);font-size:.8rem}" +
@@ -318,195 +340,31 @@
       const permission=SE.notify&&SE.notify.ensurePermission?await SE.notify.ensurePermission():"denied";
       if(permission!=="granted"){if(status)status.textContent="برای آزمایش، اجازه اعلان را فعال کنید.";return;}
       if(SE.notify&&SE.notify.show)await SE.notify.show("یادآوری دلخواه",cfg.text,"custom-reminder",true);
-      if(SE.sounds&&SE.sounds.onAlarmFire)await SE.sounds.onAlarmFire("custom-reminder","یادآوری دلخواه",cfg.text,{soundMode:cfg.sound||"system"});
-      if(status)status.textContent="اعلان آزمایشی ارسال شد.";
+      if(SE.sounds&&SE.sounds.onAlarmFire)await SE.sounds.onAlarmFire("custom-reminder", "یادآوری دلخواه", cfg.text, {soundMode:cfg.sound==="custom-ringtone"?"custom-ringtone":"adhan"});
+      if(status)status.textContent="نمونه یادآوری پخش شد.";
     });}
   }
 
-  function renderReminderControls() {
-    const q = SE.quranReminder && SE.quranReminder.getSettings ? SE.quranReminder.getSettings() : null;
-    const z = SE.zakatReminder && SE.zakatReminder.getSettings ? SE.zakatReminder.getSettings() : null;
-    const sabt = SE.sabtReminder && SE.sabtReminder.getSettings ? SE.sabtReminder.getSettings() : null;
-    if (q) {
-      const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
-      const enabled = document.getElementById("quran-enabled");
-      if (enabled) enabled.checked = !!q.enabled;
-      set("quran-hour", q.hour); set("quran-minute", q.minute); set("quran-pages", q.pages);
-    }
-    if (z) {
-      const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value; };
-      const enabled = document.getElementById("zakat-enabled");
-      if (enabled) enabled.checked = !!z.enabled;
-      set("zakat-day", z.day); set("zakat-hour", z.hour); set("zakat-minute", z.minute);
-    }
-    if (sabt) {
-      const enabled = document.getElementById("sabt-enabled");
-      if (enabled) enabled.checked = !!sabt.enabled;
-    }
-  }
-
-  function bindReminderControls() {
-    const qEnabled = document.getElementById("quran-enabled");
-    const zEnabled = document.getElementById("zakat-enabled");
-    const sabtEnabled = document.getElementById("sabt-enabled");
-    const qFields = ["quran-hour", "quran-minute", "quran-pages"];
-    const zFields = ["zakat-day", "zakat-hour", "zakat-minute"];
-
-    if (qEnabled && !qEnabled.dataset.bound) {
-      qEnabled.dataset.bound = "1";
-      qEnabled.addEventListener("change", async () => {
-        if (!SE.quranReminder) return;
-        if (qEnabled.checked) await SE.quranReminder.enable();
-        else await SE.quranReminder.disable();
-        toast(lang() === "en" ? "Quran reminder updated" : "یادآوری قرآن به‌روزرسانی شد");
-      });
-    }
-    if (sabtEnabled && !sabtEnabled.dataset.bound) {
-      sabtEnabled.dataset.bound = "1";
-      sabtEnabled.addEventListener("change", async () => {
-        if (!SE.sabtReminder) return;
-        if (sabtEnabled.checked) await SE.sabtReminder.enable({ lang: lang() });
-        else await SE.sabtReminder.disable();
-        toast(lang() === "en" ? "Saturday reminder updated" : "یادآوری یوم سبت به‌روزرسانی شد");
-      });
-    }
-    if (zEnabled && !zEnabled.dataset.bound) {
-      zEnabled.dataset.bound = "1";
-      zEnabled.addEventListener("change", async () => {
-        if (!SE.zakatReminder) return;
-        if (zEnabled.checked) await SE.zakatReminder.enable();
-        else await SE.zakatReminder.disable();
-        toast(lang() === "en" ? "Zakat reminder updated" : "یادآوری زکات به‌روزرسانی شد");
-      });
-    }
-
-    const saveFields = (ids, module, label) => ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el || el.dataset.bound) return;
-      el.dataset.bound = "1";
-      el.addEventListener("change", async () => {
-        const values = {};
-        ids.forEach((field) => {
-          const input = document.getElementById(field);
-          if (input) values[field.replace(label + "-", "")] = Number(input.value);
-        });
-        const cfg = module.getSettings();
-        const map = label === "quran"
-          ? { hour: values.hour, minute: values.minute, pages: values.pages }
-          : { day: values.day, hour: values.hour, minute: values.minute };
-        Object.keys(map).forEach((key) => {
-          const n = map[key];
-          const max = key === "hour" ? 23 : key === "minute" ? 59 : key === "day" ? 31 : 50;
-          const min = key === "pages" || key === "day" ? 1 : 0;
-          if (!Number.isInteger(n) || n < min || n > max) map[key] = cfg[key];
-        });
-        module.setSettings(map);
-        if (cfg.enabled) await module.enable();
-        toast(lang() === "en" ? label + " reminder saved" : "تنظیم یادآوری ذخیره شد");
-      });
-    });
-    if (SE.quranReminder) saveFields(qFields, SE.quranReminder, "quran");
-    if (SE.zakatReminder) saveFields(zFields, SE.zakatReminder, "zakat");
-    const sabtTest = document.getElementById("sabt-test");
-    if (sabtTest && !sabtTest.dataset.bound) {
-      sabtTest.dataset.bound = "1";
-      sabtTest.addEventListener("click", async () => {
-        const r = await SE.sabtReminder.testNow(lang());
-        toast(r && r.ok ? (lang() === "en" ? "Test notification sent" : "اعلان آزمایشی ارسال شد") : (lang() === "en" ? "Notification permission required" : "اجازه اعلان لازم است"));
-      });
-    }
-
-    const qTest = document.getElementById("quran-test");
-    if (qTest && !qTest.dataset.bound) {
-      qTest.dataset.bound = "1";
-      qTest.addEventListener("click", async () => {
-        const r = await SE.quranReminder.testNow(lang());
-        toast(r && r.ok ? (lang() === "en" ? "Test notification sent" : "اعلان آزمایشی ارسال شد") : (lang() === "en" ? "Notification permission required" : "اجازه اعلان لازم است"));
-      });
-    }
-    const zTest = document.getElementById("zakat-test");
-    if (zTest && !zTest.dataset.bound) {
-      zTest.dataset.bound = "1";
-      zTest.addEventListener("click", async () => {
-        const r = await SE.zakatReminder.testNow(lang());
-        toast(r && r.ok ? (lang() === "en" ? "Test notification sent" : "اعلان آزمایشی ارسال شد") : (lang() === "en" ? "Notification permission required" : "اجازه اعلان لازم است"));
-      });
-    }
-  }
-
   function toast(msg) {
-    const el = document.getElementById("toast");
-    if (!el) return;
+    try {
+      if (SE.notify && SE.notify.toast) return SE.notify.toast(msg);
+    } catch (e) {}
+    const el = document.getElementById("toast") || (function() {
+      const t = document.createElement("div");
+      t.id = "toast";
+      t.className = "toast";
+      document.body.appendChild(t);
+      return t;
+    })();
     el.textContent = msg;
     el.classList.add("show");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    clearTimeout(el._hide);
+    el._hide = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
-  function bindQibla() {
-    const view = document.getElementById("view-settings");
-    if (!view) return;
-    let card = document.getElementById("qibla-card");
-    if (!card) {
-      card = document.createElement("div");
-      card.className = "card";
-      card.id = "qibla-card";
-      card.innerHTML =
-        '<div class="card-title"><span class="settings-icon">🧭</span>' + (lang() === "en" ? "Qibla direction" : "قبله‌یاب") + '</div>' +
-        '<p class="hint">' + (lang() === "en" ? "Find the direction to the Kaaba using your current location and phone compass." : "برای نمایش جهت کعبه، موقعیت مکانی و قطب‌نمای گوشی استفاده می‌شود.") + '</p>' +
-        '<div id="qibla-compass" style="width:164px;height:164px;border:2px solid var(--line);border-radius:50%;margin:14px auto;display:flex;align-items:center;justify-content:center;position:relative;background:var(--surface,#fff)">' +
-          '<span style="position:absolute;top:8px;font-weight:700">N</span><span id="qibla-arrow" style="font-size:66px;line-height:1;color:var(--brand,#C22928);transform:rotate(0deg);transition:transform .15s">↑</span>' +
-        '</div>' +
-        '<p id="qibla-degree" style="text-align:center;font-weight:700;margin:6px 0"></p>' +
-        '<p id="qibla-status" class="hint" role="status" aria-live="polite">' + (lang() === "en" ? "Tap the button to determine your direction." : "برای تعیین جهت قبله، دکمه را بزنید.") + '</p>' +
-        '<button type="button" id="qibla-start" class="primary">' + (lang() === "en" ? "Find Qibla" : "یافتن جهت قبله") + '</button>';
-      const first = view.querySelector(".card");
-      view.insertBefore(card, first || view.firstChild);
-    }
-    const btn = card.querySelector("#qibla-start");
-    if (!btn || btn.dataset.bound) return;
-    btn.dataset.bound = "1";
-    btn.addEventListener("click", async () => {
-      const status = card.querySelector("#qibla-status");
-      const degree = card.querySelector("#qibla-degree");
-      const arrow = card.querySelector("#qibla-arrow");
-      const isEn = lang() === "en";
-      btn.disabled = true;
-      status.textContent = isEn ? "Getting your location…" : "در حال دریافت موقعیت مکانی…";
-      try {
-        if (!SE.locate || !SE.locate.locate) throw new Error(isEn ? "Location service unavailable" : "سرویس موقعیت مکانی در دسترس نیست");
-        const pos = await SE.locate.locate({ ask: true, ipFallback: false, timeout: 20000 });
-        const lat1 = pos.lat * Math.PI / 180, lon1 = pos.lng * Math.PI / 180;
-        const lat2 = 21.4225 * Math.PI / 180, lon2 = 39.8262 * Math.PI / 180;
-        const dLon = lon2 - lon1;
-        const y = Math.sin(dLon) * Math.cos(lat2);
-        const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-        const bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-        degree.textContent = (isEn ? "Qibla bearing: " : "زاویه قبله از شمال: ") + Math.round(bearing) + "°";
-        status.textContent = isEn ? "Turn your phone flat and allow compass access if prompted." : "گوشی را افقی نگه دارید؛ در صورت درخواست، دسترسی قطب‌نما را تأیید کنید.";
-        const update = (e) => {
-          let heading = null;
-          if (typeof e.webkitCompassHeading === "number") heading = e.webkitCompassHeading;
-          else if (e.absolute && typeof e.alpha === "number") heading = (360 - e.alpha) % 360;
-          else if (typeof e.alpha === "number") heading = (360 - e.alpha) % 360;
-          if (heading != null && Number.isFinite(heading)) arrow.style.transform = "rotate(" + (bearing - heading) + "deg)";
-        };
-        if (window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === "function") {
-          const permission = await window.DeviceOrientationEvent.requestPermission();
-          if (permission !== "granted") throw new Error(isEn ? "Compass permission denied" : "اجازه استفاده از قطب‌نما داده نشد");
-        }
-        window.removeEventListener("deviceorientation", update);
-        window.removeEventListener("deviceorientationabsolute", update);
-        window.addEventListener("deviceorientation", update, true);
-        window.addEventListener("deviceorientationabsolute", update, true);
-        btn.textContent = isEn ? "Refresh direction" : "به‌روزرسانی جهت";
-      } catch (e) {
-        status.textContent = e && e.code === "DENIED"
-          ? (isEn ? "Location permission denied. Enable it in phone settings." : "اجازه موقعیت مکانی داده نشد؛ آن را در تنظیمات گوشی فعال کنید.")
-          : String(e && e.message || (isEn ? "Could not determine Qibla." : "تعیین جهت قبله ممکن نشد."));
-      } finally { btn.disabled = false; }
-    });
-  }
+  function renderReminderControls() {}
+  function bindReminderControls() {}
+  function bindQibla() {}
 
   function showView(name) {
     document.querySelectorAll(".view").forEach((v) => {
@@ -532,8 +390,6 @@
   }
 
   function bind() {
-    // Bind the custom reminder switch at startup, not only after the settings view is opened.
-    // This keeps the control responsive when the app router restores a view without calling showView().
     renderCustomReminder();
     bindCustomReminder();
     const alarmList = document.getElementById("home-times");

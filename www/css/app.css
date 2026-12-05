@@ -411,3 +411,83 @@ button.ghost { border-color:#176348;color:#176348; }
 .tabbar a[aria-current="page"] .tabbar-content,.tabbar a.active .tabbar-content { background:#e7f0e8; }
 .tabbar a[aria-current="page"] .tabbar-icon,.tabbar a.active .tabbar-icon { transform:translateY(-1px); stroke-width:2.1; }
 @media(max-width:380px) { .tabbar .tabbar-label { font-size:.61rem; } .tabbar .tabbar-icon { width:20px;height:20px;flex-basis:20px; } }
+
+
+/* Colorful bottom navigation refresh */
+.tabbar {
+  gap: 2px;
+  align-items: stretch;
+  padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+}
+.tabbar a {
+  min-width: 0;
+  padding: 3px 1px 5px;
+  color: #78827d;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar .tabbar-content {
+  width: 100%;
+  gap: 4px;
+  padding: 3px 1px 4px;
+  border-radius: 14px;
+  transition: background .18s ease, transform .18s ease;
+}
+.tabbar .tabbar-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  padding: 5px;
+  box-sizing: content-box;
+  border-radius: 12px;
+  stroke-width: 1.9;
+  transition: transform .18s ease, background .18s ease, color .18s ease;
+}
+.tabbar .tabbar-label {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: .66rem;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.tabbar a:nth-child(1) .tabbar-icon { color:#16865b; background:#e2f5e9; }
+.tabbar a:nth-child(2) .tabbar-icon { color:#3478d4; background:#e8f0ff; }
+.tabbar a:nth-child(3) .tabbar-icon { color:#c18422; background:#fff3d9; }
+.tabbar a:nth-child(4) .tabbar-icon { color:#8056c7; background:#f0e9ff; }
+.tabbar a:nth-child(5) .tabbar-icon { color:#df6480; background:#ffebf0; }
+.tabbar a:nth-child(6) .tabbar-icon { color:#1596a3; background:#e2f6f7; }
+.tabbar a:nth-child(7) .tabbar-icon { color:#687789; background:#edf0f4; }
+.tabbar a[aria-current="page"], .tabbar a.active { color:#263d33; }
+.tabbar a[aria-current="page"] .tabbar-content,
+.tabbar a.active .tabbar-content { background:rgba(30,90,64,.055); }
+.tabbar a[aria-current="page"] .tabbar-label,
+.tabbar a.active .tabbar-label { color:#244b39; }
+.tabbar a[aria-current="page"] .tabbar-icon,
+.tabbar a.active .tabbar-icon { transform:translateY(-2px); stroke-width:2.2; }
+.tabbar a:active .tabbar-content { transform:scale(.96); }
+@media(max-width:380px) {
+  .tabbar { gap:0; padding-inline:2px; }
+  .tabbar .tabbar-icon { width:18px;height:18px;flex-basis:18px;padding:5px; }
+  .tabbar .tabbar-label { font-size:.59rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tabbar .tabbar-content,.tabbar .tabbar-icon { transition:none; }
+}
+
+/* Keep the active pill on the icon group, not on the text label. */
+.tabbar a.active .tabbar-label,
+.tabbar a[aria-current="page"] .tabbar-label {
+  display:block;
+  padding:0;
+  background:transparent;
+  border-radius:0;
+}
+
+
+/* Sacred Quran tab: emerald cover with a soft gold accent */
+.tabbar a:nth-child(4) .tabbar-icon { color:#176348; background:#e8f2e8; }
+.tabbar a:nth-child(4) .tabbar-label { color:#85672c; }
+.tabbar a:nth-child(4)[aria-current="page"] .tabbar-content,
+.tabbar a:nth-child(4).active .tabbar-content { background:#f5f0df; }
